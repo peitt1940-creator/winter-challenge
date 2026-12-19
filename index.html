@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寒假特務學院｜21 天解碼任務</title>
+<meta name="claude:search" content="給國小學生寒假玩的每日解謎遊戲，從 1 月 21 日到 2 月 10 日每天解鎖一關，共 21 關，題型有數感、推理、空間、語文和密碼。學生在任務地圖上點開當天關卡、輸入答案，可看提示，用越少提示拿越多星星，完成一週得到徽章，最後產生通關碼。深藍與橘色的特務主題介面，像每日謎題月曆或解謎闖關遊戲。">
+<style>
+:root{
+  --navy:#1d2b53; --navy2:#2c3f73; --ice:#e8f1fb; --paper:#fbfdff;
+  --orange:#ff8a3d; --red:#d94848; --gold:#f5b301; --green:#2e9e6b;
+  --muted:#5e6b86; --line:#cfdbee;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#1d2b53 0,#2c3f73 220px,#e8f1fb 220px);color:#1d2b53;
+  font-size:18px;line-height:1.6;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+header.top{color:#fff;padding:8px 2px 18px}
+header.top h1{margin:0;font-size:28px;letter-spacing:1px}
+header.top .sub{opacity:.88;font-size:16px;margin-top:2px}
+.status{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
+.status b{color:#ffd28a}
+.stats{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.stat{background:#fff;color:var(--navy);border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.stat .star{color:var(--gold)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--navy);color:#fff}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--paper);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(29,43,83,.10);margin-top:16px}
+.week h2{margin:0 0 4px;font-size:20px}
+.week .wnote{color:var(--muted);font-size:15px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media (max-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:380px){.grid{grid-template-columns:repeat(3,1fr)}}
+.day{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px;text-align:center;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--navy)}
+.day .dn{font-size:13px;color:var(--muted)}
+.day .dd{font-size:20px;font-weight:800}
+.day .dt{font-size:12px;color:var(--muted)}
+.day .ds{font-size:15px;color:var(--gold);letter-spacing:1px}
+.day.open{border-color:var(--orange);background:#fff7f0}
+.day.today{box-shadow:0 0 0 3px rgba(255,138,61,.35)}
+.day.solved{border-color:var(--green);background:#effaf4}
+.day.locked{background:#f1f4f9;color:#9aa6bd;cursor:default}
+.day.locked .dd{color:#9aa6bd}
+.day.fest{border-style:dashed}
+.badge-row{margin-top:10px;font-size:15px;color:var(--green);font-weight:700;min-height:1em}
+.level-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;color:#fff}
+.tag.數感{background:#3b82c4}.tag.推理{background:#8a5cc7}.tag.密碼{background:#2e9e6b}.tag.空間{background:#e07b24}.tag.語文{background:#c2417a}.tag.綜合{background:#d94848}
+.level h2{margin:8px 0 4px;font-size:24px}
+.story{color:var(--muted)}
+.big{font-size:24px;font-weight:800;text-align:center;margin:14px 0}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
+ul.clues{padding-left:0;list-style:none;margin:12px 0}
+ul.clues li{background:var(--ice);border-radius:10px;padding:8px 12px;margin:6px 0}
+ul.clues.idiom li{font-size:24px;font-weight:800;letter-spacing:6px;text-align:center}
+ul.clues code{font-size:20px;font-weight:800;background:#fff;border-radius:6px;padding:0 6px;margin-right:6px}
+.shapes .tri{color:#e07b24}.shapes .cir{color:#3b82c4}.shapes .sq{color:#2e9e6b}
+.fig{display:block;max-width:100%;width:340px;margin:10px auto}
+.ltable{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:10px 0}
+@media (max-width:520px){.ltable{grid-template-columns:repeat(7,1fr)}}
+.ltable span{background:var(--ice);border-radius:8px;text-align:center;padding:4px 0;font-size:14px}
+.ltable b{display:block;font-size:18px}
+table.poly{border-collapse:collapse;margin:12px auto}
+table.poly td{border:2px solid var(--navy);width:48px;height:42px;text-align:center;font-weight:800;font-size:18px;background:#fff}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0}
+.pyr-row{display:flex;gap:6px}
+.pyr-row span{width:58px;height:44px;border:2px solid var(--navy);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.pyr-row span.given{background:var(--ice)}
+.pyr-row span.q{background:#fff1e6;color:var(--orange)}
+.qbox{background:#fff7ec;border:2px solid #ffd2ad;border-radius:14px;padding:12px;margin-top:14px}
+.qbox .q{font-weight:800;font-size:20px}
+.ansrow{display:flex;gap:8px;margin-top:10px}
+.ansrow input{flex:1;min-width:0;font:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:12px}
+.ansrow input:focus{outline:none;border-color:var(--orange)}
+.fb{min-height:1.6em;margin-top:8px;font-weight:700}
+.fb.bad{color:var(--red)}.fb.good{color:var(--green)}
+.hints{margin-top:14px}
+.hint{background:#f4f0fb;border-left:5px solid #8a5cc7;border-radius:8px;padding:8px 12px;margin-top:8px}
+.solvedbox{background:#effaf4;border:2px solid #a8dfc3;border-radius:14px;padding:14px;margin-top:14px}
+.solvedbox .stars{font-size:30px;color:var(--gold);letter-spacing:4px}
+.meta{color:var(--muted);font-size:14px;margin-top:8px}
+.teacherbar{background:#fff3c4;border:2px dashed #e0b400;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15px;color:#5b4a00}
+.teacherbar input{font:inherit;font-size:15px;padding:4px 6px;border-radius:8px;border:1px solid #d9c27a}
+.teacherbar details{margin-top:6px}
+.teacherbar pre{white-space:pre-wrap;font-size:12px;background:#fffbe8;padding:6px;border-radius:6px;max-height:160px;overflow:auto}
+.modal{position:fixed;inset:0;background:rgba(15,22,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .card{max-width:460px;width:100%;text-align:center}
+.cert h2{margin:4px 0}
+.cert .codebig{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:2px;background:var(--ice);border-radius:10px;padding:6px 10px;display:inline-block;margin:8px 0}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>寒假特務學院</h1>
+    <div class="sub">21 天解碼任務｜每天解鎖一份新任務</div>
+    <div class="status" id="status"></div>
+    <div class="stats">
+      <span class="stat" id="statSolved"></span>
+      <span class="stat"><span class="star">★</span> <span id="statStars"></span></span>
+      <button class="btn orange small" id="btnCert">我的通關證明</button>
+    </div>
+    <div id="teacherbar"></div>
+  </header>
+
+  <main id="home"></main>
+  <main id="level" class="hidden"></main>
+
+  <footer>寒假特務學院 v2｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
+</div>
+
+<div class="modal hidden" id="modal"><div class="card cert" id="modalBody"></div></div>
+
+<script>
+/* ===== 地基：版本與資料 ===== */
+var WC_VERSION = 'v2';
+var START = '2027-01-21';           // 寒假第一天 = 第 1 關
+var FEST = {16:'除夕', 17:'初一'};
+// 共用核心：雜湊、正規化、加解密（建置腳本與網頁共用同一份）
+function wcHash(str, seed) {
+  seed = seed || 0;
+  var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (var i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return [h1 >>> 0, h2 >>> 0];
+}
+function wcHashStr(str) {
+  var h = wcHash(str);
+  return h[0].toString(36) + '.' + h[1].toString(36);
+}
+function wcNorm(s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\s\u3000.,，。、;；:：!！?？'"「」『』()（）\-－_]/g, '');
+}
+function wcKeyStream(key, n) {
+  var out = new Uint8Array(n);
+  for (var i = 0; i < n; i += 8) {
+    var h = wcHash(key + '|' + (i >> 3));
+    for (var j = 0; j < 8 && i + j < n; j++) {
+      var w = j < 4 ? h[0] : h[1];
+      out[i + j] = (w >>> ((j % 4) * 8)) & 255;
+    }
+  }
+  return out;
+}
+function wcXor(bytes, key) {
+  var ks = wcKeyStream(key, bytes.length);
+  var out = new Uint8Array(bytes.length);
+  for (var i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ ks[i];
+  return out;
+}
+function wcB64(bytes) {
+  var s = '';
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function wcUnB64(str) {
+  var s = atob(str), out = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+function wcUtf8(str) {
+  var bin = unescape(encodeURIComponent(str)), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function wcFromUtf8(bytes) {
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return decodeURIComponent(escape(bin));
+}
+function wcEncrypt(text, key) {
+  return wcB64(wcXor(wcUtf8(text), key));
+}
+function wcDecrypt(b64, key) {
+  return wcFromUtf8(wcXor(wcUnB64(b64), key));
+}
+var WC_SALT = 'wc2027';
+function wcAnsKey(day, ans) { return WC_SALT + '|' + day + '|' + wcNorm(ans); }
+function wcCertCode(solved, stars) {
+  var h = wcHash('cert|' + WC_SALT + '|' + solved + '|' + stars);
+  var v = (h[0] % 1679616); // 36^4
+  var s = v.toString(36).toUpperCase();
+  while (s.length < 4) s = '0' + s;
+  return solved + '-' + stars + '-' + s;
+}
+
+var DATA = {"levels":[{"day":0,"week":0,"type":"數感","title":"報到測驗","story":"歡迎加入寒假特務學院！正式任務 1/21 開始，先用這題熟悉怎麼作答。","body":"<p class=\"big\">1＋2＋3＋4＋5＋6＋7＋8＋9＋10＝？</p>","figure":"","question":"答案是多少？","input":"輸入數字","hints":["試試把頭尾配成一對：1＋10、2＋9……","一共可以配成 5 對，每一對加起來都是 11。"],"keys":[{"h":"167slfd.lvnro5","e":"zgOGo1OQ8fxv3kpxDCy6gUKpqskgz38S9FmfTkj/C1hAhuLdPB6xhlMPx07XuRIB6xGfWTFtSl/YUBrys5odWeClNguMBaFjz05Nr/p/stIl3LmFxrBBo5leJcTd7BQF3nIcfW+0UhNOEDxhJkO9"}]},{"day":1,"week":1,"type":"數感","title":"神祕門牌","story":"特務總部藏在一條小巷裡，門牌是一個二位數。","body":"<ul class=\"clues\"><li>十位數字比個位數字大 3</li><li>兩個數字加起來是 11</li></ul>","figure":"","question":"門牌號碼是多少？","input":"輸入數字","hints":["先列出加起來是 11 的兩個數字：2 和 9、3 和 8……","哪一組的兩個數字剛好差 3？大的那個放在十位。"],"keys":[{"h":"1cf3ps2.189w3kd","e":"WUDMHDKB2cQzTZK1g9N8sS97W3eBOisuHXRTOQ5+3DP6A1nZLtAmdmfTMp+gExoTgk4kYzCeiW9MO/7wDVXzHKukbzlD9zI2BcRPZQ+m1j8lhQ2/q7ZywQsoQSt9DidSyvn2i5s2C7Bim5ncAjM="}]},{"day":2,"week":1,"type":"推理","title":"排隊領裝備","story":"四位見習特務排成一列領裝備：狐狸、貓頭鷹、刺蝟、松鼠。","body":"<ul class=\"clues\"><li>貓頭鷹不在第一個，也不在最後一個</li><li>刺蝟排在貓頭鷹後面（中間可能隔著別人）</li><li>松鼠緊緊排在狐狸的正後方</li></ul>","figure":"","question":"排第三個的是誰？","input":"輸入名字","hints":["狐狸和松鼠一定黏在一起，先想想這一對可以站在哪裡。","如果狐狸和松鼠站第 2、3 個，貓頭鷹還有位置嗎？"],"keys":[{"h":"1v8zu5n.1cx5pi","e":"cX21ja6FkIasAeCh65Bm9gt/Ra33xiGx/abegPgxaauhmbO7zkS5/R3NNbH466pooqwIQO+H6sVA/oLtGfV/niksCmjEnphRIC1IxumGrK8JrAkN1l2ui/WrdXAKDoCtXNyrzp8urwGmGCe6YoVgd7Jm1p3U6fARdOnpgnKMQRiaASnnipLvfSiok+/HXyOEWPdFL1jWaigTrC3fwyKlWZgctw9vBN7hz3PMZ5xzdVC+jATNqq+zVrZAnq36kOupxVzq/tDew2Iighz9pD0Xuy57YTC1xmnQeuxB9neC/DqCg7jyup2GYKGuqpCcAoavGPxkgztvaEN5cB+BZK/kbh87p08="}]},{"day":3,"week":1,"type":"語文","title":"成語保險櫃","story":"保險櫃的密碼藏在四個成語裡，每個成語都缺了一個字。","body":"<ul class=\"clues idiom\"><li>□ 立 獨 行</li><li>不 識 時 □</li><li>脫 穎 而 □</li><li>輕 舉 妄 □</li></ul><p>把缺的四個字由上到下讀出來，就是密碼。</p>","figure":"","question":"密碼是哪四個字？","input":"輸入四個字","hints":["第一個成語是說一個人做事有自己的想法，不跟著別人走。","第一個字是「特」。"],"keys":[{"h":"1d67d6j.15zwfb8","e":"QNcIrPhGD0fwh4pQ9m9SJXwLnE7ujfBBdpCXHDTtkNqfvD1i4pPfj6aVUHBVeDy2Z7CU78enP9gbK9OWts+PDreNGv5wlmNmj8vz6GUg6BYwn+jHMW8W15bWGW6T+CI7tcLiqK9ji8c3VUZTJFPLZ2SMLe5iS3YbQd/oj2TFwgne1pjsJFC/jNgI0wt/2KHfyaXg"}]},{"day":4,"week":1,"type":"空間","title":"三角形雷達","story":"雷達螢幕上出現一個奇怪的圖形，系統要你回報裡面藏了幾個三角形。","body":"<p>大大小小的三角形都要算。</p>","figure":"<svg viewBox=\"0 0 300 230\" class=\"fig\" role=\"img\" aria-label=\"一個大三角形，頂點有兩條線連到底邊，中間有一條橫線\">\n  <g stroke=\"#1d2b53\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\">\n  <polygon points=\"150,15 20,215 280,215\" fill=\"#e8f1fb\"/>\n  <line x1=\"150\" y1=\"15\" x2=\"110\" y2=\"215\"/>\n  <line x1=\"150\" y1=\"15\" x2=\"190\" y2=\"215\"/>\n  <line x1=\"75.3\" y1=\"130\" x2=\"224.8\" y2=\"130\"/>\n  </g></svg>","question":"圖中一共有幾個三角形？","input":"輸入數字","hints":["從最上面頂點出發的線一共有 4 條（包含左右兩條邊）。任選 2 條，就是一個三角形的兩個邊。","每選好 2 條線，可以和底邊圍成一個三角形，也可以和中間那條橫線圍成一個。"],"keys":[{"h":"xdnogz.1wva45d","e":"teCiRVHnd8ItD9lCRcREv4eX+2drvdE8OHNtquYHMEHbyNTR3g03iU1gw0BTWRpcVImijBG2UNYfBuyMyYV1j9mUZ5PVpM45L82BGVrQ5VBrhNuOCl9MsbV0Hzn1OES6Y8fXvs5ioISjNqXBUPp8Xjd/YVlaeSG6ACopiq3cnfptr47aCzDSR7X6"}]},{"day":5,"week":1,"type":"空間","title":"鏡子裡的時鐘","story":"特務從鏡子裡瞄到背後牆上的時鐘。這個時鐘上沒有數字，只有刻度。","body":"<p>上圖是鏡子裡看到的樣子。</p>","figure":"<svg viewBox=\"0 0 220 240\" class=\"fig\" role=\"img\" aria-label=\"鏡子裡的時鐘：沒有數字只有刻度，短針在右下方 4 和 5 之間三分之一處，長針指著 4 的刻度\">\n  <rect x=\"4\" y=\"4\" width=\"212\" height=\"212\" rx=\"20\" fill=\"#dfeaf7\" stroke=\"#8fa6c7\" stroke-width=\"4\"/>\n  <circle cx=\"110\" cy=\"110\" r=\"92\" fill=\"#fff\" stroke=\"#1d2b53\" stroke-width=\"4\"/>\n  <g stroke=\"#1d2b53\"><line x1=\"110.0\" y1=\"36.0\" x2=\"110.0\" y2=\"22.0\" stroke-width=\"4\"/><line x1=\"118.5\" y1=\"29.4\" x2=\"119.2\" y2=\"22.5\" stroke-width=\"1.5\"/><line x1=\"126.8\" y1=\"30.8\" x2=\"128.3\" y2=\"23.9\" stroke-width=\"1.5\"/><line x1=\"135.0\" y1=\"33.0\" x2=\"137.2\" y2=\"26.3\" stroke-width=\"1.5\"/><line x1=\"142.9\" y1=\"36.0\" x2=\"145.8\" y2=\"29.6\" stroke-width=\"1.5\"/><line x1=\"147.0\" y1=\"45.9\" x2=\"154.0\" y2=\"33.8\" stroke-width=\"4\"/><line x1=\"157.6\" y1=\"44.5\" x2=\"161.7\" y2=\"38.8\" stroke-width=\"1.5\"/><line x1=\"164.2\" y1=\"49.8\" x2=\"168.9\" y2=\"44.6\" stroke-width=\"1.5\"/><line x1=\"170.2\" y1=\"55.8\" x2=\"175.4\" y2=\"51.1\" stroke-width=\"1.5\"/><line x1=\"175.5\" y1=\"62.4\" x2=\"181.2\" y2=\"58.3\" stroke-width=\"1.5\"/><line x1=\"174.1\" y1=\"73.0\" x2=\"186.2\" y2=\"66.0\" stroke-width=\"4\"/><line x1=\"184.0\" y1=\"77.1\" x2=\"190.4\" y2=\"74.2\" stroke-width=\"1.5\"/><line x1=\"187.0\" y1=\"85.0\" x2=\"193.7\" y2=\"82.8\" stroke-width=\"1.5\"/><line x1=\"189.2\" y1=\"93.2\" x2=\"196.1\" y2=\"91.7\" stroke-width=\"1.5\"/><line x1=\"190.6\" y1=\"101.5\" x2=\"197.5\" y2=\"100.8\" stroke-width=\"1.5\"/><line x1=\"184.0\" y1=\"110.0\" x2=\"198.0\" y2=\"110.0\" stroke-width=\"4\"/><line x1=\"190.6\" y1=\"118.5\" x2=\"197.5\" y2=\"119.2\" stroke-width=\"1.5\"/><line x1=\"189.2\" y1=\"126.8\" x2=\"196.1\" y2=\"128.3\" stroke-width=\"1.5\"/><line x1=\"187.0\" y1=\"135.0\" x2=\"193.7\" y2=\"137.2\" stroke-width=\"1.5\"/><line x1=\"184.0\" y1=\"142.9\" x2=\"190.4\" y2=\"145.8\" stroke-width=\"1.5\"/><line x1=\"174.1\" y1=\"147.0\" x2=\"186.2\" y2=\"154.0\" stroke-width=\"4\"/><line x1=\"175.5\" y1=\"157.6\" x2=\"181.2\" y2=\"161.7\" stroke-width=\"1.5\"/><line x1=\"170.2\" y1=\"164.2\" x2=\"175.4\" y2=\"168.9\" stroke-width=\"1.5\"/><line x1=\"164.2\" y1=\"170.2\" x2=\"168.9\" y2=\"175.4\" stroke-width=\"1.5\"/><line x1=\"157.6\" y1=\"175.5\" x2=\"161.7\" y2=\"181.2\" stroke-width=\"1.5\"/><line x1=\"147.0\" y1=\"174.1\" x2=\"154.0\" y2=\"186.2\" stroke-width=\"4\"/><line x1=\"142.9\" y1=\"184.0\" x2=\"145.8\" y2=\"190.4\" stroke-width=\"1.5\"/><line x1=\"135.0\" y1=\"187.0\" x2=\"137.2\" y2=\"193.7\" stroke-width=\"1.5\"/><line x1=\"126.8\" y1=\"189.2\" x2=\"128.3\" y2=\"196.1\" stroke-width=\"1.5\"/><line x1=\"118.5\" y1=\"190.6\" x2=\"119.2\" y2=\"197.5\" stroke-width=\"1.5\"/><line x1=\"110.0\" y1=\"184.0\" x2=\"110.0\" y2=\"198.0\" stroke-width=\"4\"/><line x1=\"101.5\" y1=\"190.6\" x2=\"100.8\" y2=\"197.5\" stroke-width=\"1.5\"/><line x1=\"93.2\" y1=\"189.2\" x2=\"91.7\" y2=\"196.1\" stroke-width=\"1.5\"/><line x1=\"85.0\" y1=\"187.0\" x2=\"82.8\" y2=\"193.7\" stroke-width=\"1.5\"/><line x1=\"77.1\" y1=\"184.0\" x2=\"74.2\" y2=\"190.4\" stroke-width=\"1.5\"/><line x1=\"73.0\" y1=\"174.1\" x2=\"66.0\" y2=\"186.2\" stroke-width=\"4\"/><line x1=\"62.4\" y1=\"175.5\" x2=\"58.3\" y2=\"181.2\" stroke-width=\"1.5\"/><line x1=\"55.8\" y1=\"170.2\" x2=\"51.1\" y2=\"175.4\" stroke-width=\"1.5\"/><line x1=\"49.8\" y1=\"164.2\" x2=\"44.6\" y2=\"168.9\" stroke-width=\"1.5\"/><line x1=\"44.5\" y1=\"157.6\" x2=\"38.8\" y2=\"161.7\" stroke-width=\"1.5\"/><line x1=\"45.9\" y1=\"147.0\" x2=\"33.8\" y2=\"154.0\" stroke-width=\"4\"/><line x1=\"36.0\" y1=\"142.9\" x2=\"29.6\" y2=\"145.8\" stroke-width=\"1.5\"/><line x1=\"33.0\" y1=\"135.0\" x2=\"26.3\" y2=\"137.2\" stroke-width=\"1.5\"/><line x1=\"30.8\" y1=\"126.8\" x2=\"23.9\" y2=\"128.3\" stroke-width=\"1.5\"/><line x1=\"29.4\" y1=\"118.5\" x2=\"22.5\" y2=\"119.2\" stroke-width=\"1.5\"/><line x1=\"36.0\" y1=\"110.0\" x2=\"22.0\" y2=\"110.0\" stroke-width=\"4\"/><line x1=\"29.4\" y1=\"101.5\" x2=\"22.5\" y2=\"100.8\" stroke-width=\"1.5\"/><line x1=\"30.8\" y1=\"93.2\" x2=\"23.9\" y2=\"91.7\" stroke-width=\"1.5\"/><line x1=\"33.0\" y1=\"85.0\" x2=\"26.3\" y2=\"82.8\" stroke-width=\"1.5\"/><line x1=\"36.0\" y1=\"77.1\" x2=\"29.6\" y2=\"74.2\" stroke-width=\"1.5\"/><line x1=\"45.9\" y1=\"73.0\" x2=\"33.8\" y2=\"66.0\" stroke-width=\"4\"/><line x1=\"44.5\" y1=\"62.4\" x2=\"38.8\" y2=\"58.3\" stroke-width=\"1.5\"/><line x1=\"49.8\" y1=\"55.8\" x2=\"44.6\" y2=\"51.1\" stroke-width=\"1.5\"/><line x1=\"55.8\" y1=\"49.8\" x2=\"51.1\" y2=\"44.6\" stroke-width=\"1.5\"/><line x1=\"62.4\" y1=\"44.5\" x2=\"58.3\" y2=\"38.8\" stroke-width=\"1.5\"/><line x1=\"73.0\" y1=\"45.9\" x2=\"66.0\" y2=\"33.8\" stroke-width=\"4\"/><line x1=\"77.1\" y1=\"36.0\" x2=\"74.2\" y2=\"29.6\" stroke-width=\"1.5\"/><line x1=\"85.0\" y1=\"33.0\" x2=\"82.8\" y2=\"26.3\" stroke-width=\"1.5\"/><line x1=\"93.2\" y1=\"30.8\" x2=\"91.7\" y2=\"23.9\" stroke-width=\"1.5\"/><line x1=\"101.5\" y1=\"29.4\" x2=\"100.8\" y2=\"22.5\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"110\" x2=\"148.3\" y2=\"142.1\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"110\" x2=\"175.8\" y2=\"148.0\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>\n  <circle cx=\"110\" cy=\"110\" r=\"6\" fill=\"#d94848\"/>\n  <text x=\"110\" y=\"234\" text-anchor=\"middle\" font-size=\"15\" fill=\"#5e6b86\" font-family=\"PingFang TC,Noto Sans TC,Microsoft JhengHei,WenQuanYi Zen Hei,sans-serif\">鏡子裡</text></svg>","question":"真正的時間是幾點幾分？","input":"例如 3:15","hints":["鏡子會左右相反。鏡子裡指向右邊 3 的指針，真正會指向左邊的 9。","鏡子裡的時間和真正的時間加起來，剛好是 12 點整。"],"keys":[{"h":"ov2iw5.130ej8q","e":"1aKC0jJ8a4b9yPrTeG8LbFCDCGmdh6q6gUEC9cm2mhpbfqsYNFv9Z7irzMbAJ1u8qw1cUxZ3zGEbPRdy37yV+kNeZVLB4xpfNdgNyysuD791nnOGP8x6OjqZ/tayrIyKVeZb4lhjkIFmtbYj6RpBvRfa70cNCLhcu8ObctWdbYSddJ2v9b7M5Ku2QnNIutOY3UM2Yn8N4qxnn/3vA8lGMUUydPcxRdw43RDDMorb1FrQIvozAWddBvbRoL0fOnycI2+6wIQnleNzo5IBruEoAm8Q1INwPxVV4b3Hd//fW4w="},{"h":"dw3nzf.14fxt9b","e":"zhFsqjrcZuhU62mrdtLONi6It2XJfBacWFxn0K48sBYo7zSEottU7FC3EsnbyU6z4QBOmZtePvTSkT0o9p052Ahdz08U1AhLC4XG5EXRUavFlQ0RPwdDyz/Shtd6pbLdqSa9lHIFI5c5U/iJuYotBVYYdJBUh8QDTpAYdKV/DU+yhboO0Bj2G3boXmsirzpxB6+Fofzv5BJQJRla6sy2KvDWljSztSh5b9bh327EbQVmtHF94OpTDASaumq/rRKEL2TT0PH0m0x+fwiw/W/CP2kn7NDgZ8gCnBgrrGP4M7E="},{"h":"1rou506.1r3liyz","e":"B5kS0AlX5ew5iJksYrwBUu702qpws/SZ67j+TRyyQQ7iv9CL23hO31qnV3i2+IGG0tN2eJmIwo+4Y+4jLnfcn5nEsUsbdbFclie2xmuta52SGjQzFumC9o6cC4nHSouBygeH+LJ8vmmYkFa+KBK9tuIVtfmNmJSG/03GOMcMIDGVB1ML1LqAA7Iy0HLHc/npRQjxfr/N+JKV6AaA9G8P7LN5YtPvs82IXqlRZYaXf/jHu8prX7LWHSOjabWPlsJ/cU/C1p3J0csYQGQYHQ8zBUtKxvfIjx1evtA0dKHVNQ8="},{"h":"1l0xpg2.19i72mh","e":"D3yyY8Z9f8x7Nnt5gD/WgxZyv8+v1VHZNZuw3laRAwHZtbXYfkEHHDTuiyYDoGHmUmfGZkRS9lZyt64Ha+oVrI7NaPecNSszXnc6boL58AOc94msHUO2QaA9dMkt8APEufN1qEUOlcOZtPN5jSKqY8OQOQS+opOcPLJd0Pp4nJosJGJlCNc5ufkv7fqAsUvbiLL/ACKXT/IttbiVEHHOP8Iv1AIOFAaOnQMIew5ziilsyL0jZ2sNZo6/7nrq19ohZIZnuGEp+RDSHFgnGW28PAw1PSi/wF0Xc5P1D/aMSHM="},{"h":"10a0hbg.bw4v3p","e":"x9QLHFnLTa/OEl4G2xyi7Dkd/m21fGEKyAz5NWZbvM/WBOgVK56nDg2AjSWDS2a7pmuPnPEp3i/eU8iNwnlML+OEfwTFFx+LNspViZou4Pdclc6KKGl4K4rKzaE2UO2rNM9MBodb4m4LNNVXmY5PSfSD5WS7ykoEPq3NhJJliupHhmF84HiuSTgYLLy2eXgRFVCHmnI3VYR5/v0icBcQfQs/Vw12AikqQC5mUXaSfQjYgMSyIt4vG+HXgKkCwuGWvOxVohIyMJolcccnmTyGAVpl156PfiX390pjCvkxnow="},{"h":"1ummkjj.1uqafij","e":"CtCQhm6ZZX73heGXgEfR1maBonDW/aK1hNxeOCw9ofCFelkcCiUb8ecHKS+Cx5H+6doAYqoxr9lmF4AMG4nD86Q5pOUDH3gZWJQ10kYOddV96ZyyAUUMLP9HVUaZccoH842y1j0w+Ar/3p48SvDLXeUZLrKV+L0uAh136eKpOvwMAo2G9I+O2G2Dh2ifXz4IIWM9R5CcUsA6MEj0pWZDP1WN4IaRkYNokdwfEQRuqjaRhrGukcfNIiF9nkAkww6kL5xpN29tUs9qlU4S4qHuppXPu7+/ZAcFvANILTslAVQ="},{"h":"2xvdlg.1o6x9ju","e":"k0Epi5vhqv3b3mZIv+f0e7Bh5Y6PA6XQ252iciFFAsYpG71CDomv9HDmTfY+7mZZHvuFZBgdQl0yMByJnrBm4K9p0xRkEpwK9Z132gav7PHnClWXdbkiTQ6zEpPUz3bExZ73deNtDa2Ih4B9rr0qy5y/xCwIyD36Wim+N0RsdCRAsuLya0zFCb3Spw+8H6yLsJQwE4SVCiMNOk8mjCiTt/dpyxt8oAWkIu5HpRo7caf4iGtReMXS2CLqptmr7grx/esLuxeo+bRZtXh958z/AxT1MGhPEyz0f8cd8w/dILc="}]},{"day":6,"week":1,"type":"數感","title":"神祕天平","story":"實驗室裡有三種神祕方塊，特務用天平秤出它們的關係。","body":"<ul class=\"clues shapes\"><li>2 個 <b class=\"tri\">▲</b> 和 3 個 <b class=\"cir\">●</b> 一樣重</li><li>2 個 <b class=\"cir\">●</b> 和 4 個 <b class=\"sq\">■</b> 一樣重</li></ul>","figure":"","question":"6 個 ▲ 和幾個 ■ 一樣重？","input":"輸入數字","hints":["先算出 1 個 ● 和幾個 ■ 一樣重。","6 個 ▲ 是「2 個 ▲」的 3 倍，那會和幾個 ● 一樣重？"],"keys":[{"h":"1bf4lc8.17u18g3","e":"/DO1ffjkHat4JE2FFYhmst3xOazmhRZLyGbNWIR8+K6xPoS8fq4xbwmOVr+pYd5cTAwznEusqxJHAw4vYCXO8ZMEVLuww4mUJjRZsGQF/8F1VOZL"}]},{"day":7,"week":1,"type":"推理","title":"第一週魔王：密碼鎖","story":"置物櫃的密碼是三個不同的數字。特務試了四次，鎖上的燈號這樣回答：","body":"<ul class=\"clues code-clues\"><li><code>4 1 7</code>　有一個數字正確，位置也正確</li><li><code>2 4 9</code>　有一個數字正確，但位置不對</li><li><code>5 8 3</code>　沒有任何數字正確</li><li><code>3 6 2</code>　有兩個數字正確，但位置都不對</li></ul>","figure":"","question":"密碼是多少？","input":"輸入三位數","hints":["第三條說 5、8、3 都不在密碼裡，先把它們劃掉。","3 被劃掉了，所以第四條說的兩個正確數字就是 6 和 2。"],"keys":[{"h":"1y3jfrn.11vftt7","e":"VS0mq1avig2L63E4Q01t7NAow8Zv0f37cpHPduJobQvU0yKrdl61/Hcp3FJxIXrt64xhcndJ9x2HdFs3uFoYLJV5wLA9XaOvz4Mczq/7BMjA9I32dhZUEDQ45omvN6uiFZhB5IJfsTvYE645uRPT2K/tFmeVKJqBsTwH+ETAblb0a6eqG8Ag86zZgBWAry8DaqSyEkz0moWPWomk03ILocXRVgAj1nX8qRxZ35g86q9xuTWRqfpBg6SVtxS/wixSwjXOZ03RwMS9aqJbR1CSl1nN8aIj9GKFB1+maJryWGJu39rgHJC4SAps40OShJ2yW6FQXX4LIfyHl8R+89Mg2Vt5LqdZEjgPhEODVg1ZcxCQsHxNkfiDQXHn/hHVH/QGFXJKjmzUQHfrDwuJ2QA1nbrrEEaExbtftkvrtqR/xHfeBqKXYSo7GmP9ozLVRtwKxMlNpD/rqpuIjKcz0sqgCKB8YhH4UacpkSHL2JYwxetYGKq4XvgqE5rEtpGB+wpOguMBG9DW9BD674iHX4lWoiacDKZPEyZjNAqfSQ=="}]},{"day":8,"week":2,"type":"數感","title":"市集停車場","story":"寒假市集門口停著腳踏車和三輪車。","body":"<ul class=\"clues\"><li>車子一共 12 台</li><li>輪子一共 29 個</li></ul>","figure":"","question":"三輪車有幾台？","input":"輸入數字","hints":["假設 12 台全部是腳踏車，會有幾個輪子？","每把一台腳踏車換成三輪車，輪子就多 1 個。"],"keys":[{"h":"1ape7ak.36j6ko","e":"l1Iet7wVz58ptru8df4yErd/j3EA589rXVnRdqLK+FE9b6MngO12S++FcCfmfyoicajhA5lOFQIJiqtP0g2pa4GE9/ydcG4GyD7YOSrwoqMJY8JoLdDwiqD454ARUPcnIOlj1JEstZT43/aDzPajw88Gx9hK57GHj4v4rHVAKNY2NLgC/mbKo0ArRFkXi4iOlz7srCHAHxJfD0gaop6nOeKZJIpSx6+s"}]},{"day":9,"week":2,"type":"推理","title":"誰弄壞了造雪機？","story":"研究站的造雪機壞了，四位隊員各說了一句話。弄壞的只有一位。","body":"<ul class=\"clues\"><li>企鵝：「是海豹弄壞的。」</li><li>海豹：「是雪鴞弄壞的。」</li><li>北極熊：「不是我。」</li><li>雪鴞：「海豹在說謊。」</li></ul><p>四句話裡，只有一句是真的。</p>","figure":"","question":"是誰弄壞了造雪機？","input":"輸入名字","hints":["海豹和雪鴞說的話剛好相反，這兩句一定是一真一假。","唯一的真話在海豹和雪鴞之間，那企鵝和北極熊說的是真話還是假話？"],"keys":[{"h":"1kcom1y.11tfspy","e":"4vM8vTA05aLtbnC/yVUKI12BU8tWiby1jlDU2JHOT70n7UQu6TfN0XR5machnq98uDIspr0WP6Vaf6CKfbOdvNH+AeWsn2uyHbCh0SPZV0U0kHVmKOIfEpbYvKlN5CUBbQgj2ReTXS6z5jGmbXOiKH6VUjQpRXQh86XQ4Y6bQGJAqGoiSZJDdjGRy+MPfyNVeDPGdG6v76pZXYxzXG1KDcoOSAWSQxGrQ1LNhhSNiUOuc2lUXFrsy8tVQ8RPCFfJf2j+Sei1dZ7KHqlghPNBZJP+3J9rICbFndDOivt0USKj352UaZ68kC6vZbNaMSql358dBgOG4InVpE+dlQEGIsGB++04dqbT92XNJJTtEfT3OlAZUrYq"}]},{"day":10,"week":2,"type":"空間","title":"滾動的骰子","story":"特務把一顆骰子放在格子桌面上，沿著格子一格一格滾。","body":"<ul class=\"clues\"><li>骰子相對兩面的點數，加起來都是 7</li><li>一開始：1 點朝上、2 點朝向你、3 點在右邊</li><li>依序往這些方向滾一格：右 → 右 → 前（遠離你）→ 右 → 右</li></ul>","figure":"<svg viewBox=\"0 0 200 150\" class=\"fig\" style=\"width:220px\" role=\"img\" aria-label=\"骰子起始擺法：1 點朝上、2 點朝向你、3 點在右邊\"><polygon points=\"80,30 150,30 120,60 50,60\" fill=\"#fff\" stroke=\"#1d2b53\" stroke-width=\"3\"/><ellipse cx=\"100\" cy=\"45\" rx=\"8\" ry=\"5\" fill=\"#d94848\"/><rect x=\"50\" y=\"60\" width=\"70\" height=\"70\" fill=\"#fff\" stroke=\"#1d2b53\" stroke-width=\"3\"/><circle cx=\"68\" cy=\"78\" r=\"5.5\" fill=\"#1d2b53\"/><circle cx=\"102\" cy=\"112\" r=\"5.5\" fill=\"#1d2b53\"/><polygon points=\"120,60 150,30 150,100 120,130\" fill=\"#eef3fa\" stroke=\"#1d2b53\" stroke-width=\"3\"/><circle cx=\"128\" cy=\"60\" r=\"5.5\" fill=\"#1d2b53\"/><circle cx=\"135\" cy=\"80\" r=\"5.5\" fill=\"#1d2b53\"/><circle cx=\"142\" cy=\"100\" r=\"5.5\" fill=\"#1d2b53\"/><text x=\"85\" y=\"146\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5e6b86\" font-family=\"PingFang TC,Noto Sans TC,Microsoft JhengHei,WenQuanYi Zen Hei,sans-serif\">朝向你的這面是 2</text></svg>","question":"滾完五次之後，朝上的是幾點？","input":"輸入數字","hints":["往右滾時，原本在左邊的那一面會翻到上面。一開始左邊是幾點？（3 的對面）","一步一步記下每次滾完朝上、朝向你、在右邊的點數。第一次滾完朝上是 4，第二次是 6。"],"keys":[{"h":"1n96uir.1j1jszo","e":"sI4ZQL8Rj9aKjqJNE4YnEelTJ6te/I6bYdn0tE37mWiOTFtUVsSb/baP6s3C8KBli5Nq60RFJNqShPE9TaEnX++WZ31izoIrr7UO3coyeG29Khv77j4JGO3EOLtO5D2PrROqZqT4YbSMAHFe/IKf6sVe7U9ke6Z75Q8BA1/V2UGWzsdvH5OGasw4ue6bKoInNPJHN4mNPPq/9312dO5WcrteNSf7uB1bkj3jlMpUL/qmYMfMVTei2uGglO+KOt1fWeGeh3Pk91DtxO8OGaTPHpx/10aDFPwA5KtPzlAgyv8NREJAsl4xTPr9QVT2+IbBEgFgq75+Hi09FmdEGMsOWwz2KVRoSc7+Wh+ISo9lvj7rHEGbYU6tdAUiuPOrTHV84zVtESaqHnUK"}]},{"day":11,"week":2,"type":"密碼","title":"凱薩的密信","story":"古羅馬的凱薩寫密信時，會把每個字母往後推同樣的格數。特務攔截到一封：","body":"<p class=\"big code\">V S U L Q J</p><p>原本是一個英文單字。</p>","figure":"","question":"原本的英文單字是什麼？","input":"輸入英文","hints":["這個單字是一個季節。","每個字母都往後推了 3 格，例如 A 會變成 D。"],"keys":[{"h":"15pb7zr.79tyr0","e":"Hyq9/CHuYT+5ZqXbUpTcjnedqwOp6ckLSSFneSPHbDptSM6CeEUq5278cpBMdzh5Qb2ggDyvSonzZH/5YDQicWT4M99AGVFydvxk1r/0LjVczCRxzRDuj35BrPtoTPtildduF5bI527J3k9T0M6Bw3D7FQ=="}]},{"day":12,"week":2,"type":"數感","title":"數字金字塔","story":"金字塔每一格的數字，等於它正下方兩格相加。","body":"","figure":"<div class=\"pyr\"><div class=\"pyr-row\"><span class=\"given\">41</span></div><div class=\"pyr-row\"><span class=\"\"></span><span class=\"\"></span></div><div class=\"pyr-row\"><span class=\"\"></span><span class=\"\"></span><span class=\"\"></span></div><div class=\"pyr-row\"><span class=\"given\">3</span><span class=\"q\">？</span><span class=\"given\">4</span><span class=\"given\">2</span></div></div>","question":"最下層的「？」是多少？","input":"輸入數字","hints":["把「？」當成一個還不知道的數，一層一層往上加。","第二層是（3＋？）、（？＋4）、6。再往上加一次，最上面會是「3 個？再加 17」。"],"keys":[{"h":"b2zzoi.necw8r","e":"qjQCN85NyQbg+oQZ+MDdxn+wfz+xbiMJBR8+bIxMH15crAHJg2D+FqWuG1XourNjd1I+j0hL1Mu1fB32w5Slp8JMHFcgl/ZWBLJ62Xg3u7MnmlFyMpnI6cpD9H9n8AQ3TSd59VUJ/ffHyvqML+CvS1dO7xMWsohdULicTG0btwbd4cI5I9SIypo7G6Yr191j707yykcqTOWFFG7gMsFxqtKlW82ITSZo8L01xFh0pgrj7DK6"}]},{"day":13,"week":2,"type":"推理","title":"動物運動會","story":"獅子、斑馬、長頸鹿、河馬、犀牛參加賽跑，五位都沒有同時抵達。","body":"<ul class=\"clues\"><li>斑馬跑贏河馬，但輸給長頸鹿</li><li>獅子不是第一名，也不是最後一名</li><li>犀牛剛好比河馬早一名抵達</li><li>獅子跑贏斑馬</li></ul>","figure":"","question":"第三名是誰？","input":"輸入名字","hints":["長頸鹿、斑馬、犀牛都比河馬早到，獅子又不是最後一名。那最後一名是誰？","河馬第五名，犀牛就是第四名。剩下長頸鹿、獅子、斑馬要排在前三名。"],"keys":[{"h":"1blna4z.1q9pbdo","e":"sepwIo6/VCE4Kcnzh6sXWKOUcDop82o1IaS6wwR4nBT9NC3p7fFNCMxhjbjgFsSjgUkhmlavlDL9YS+HZInbHu1+Wg5a1vOIfdqy1ItFeR32pdvKhzgvM4IdCO/yr9cU51epc6pznTUII+FR2sAePEha10z7bka4aZJ8rbW4Nkz2yMxJIlsG7Cv0GyQamIn1t943HrUyAS2/pegnuBBRBRAcgDwgPlRrnEtzQgYa0CCCutaKCYTNzazzt+INySYXTYNrZc2K9xevpOoYF4L8rUz9u0fY/41k9vRcshcfhX4z50vW4Qfb8Nn+/WP24kVFB/KqE16vi9WA9nXEnwl2kYAgCUTi"}]},{"day":14,"week":2,"type":"空間","title":"第二週魔王：長方形大搜查","story":"地圖上的街道畫成了方格，特務要找出所有長方形的街區組合。","body":"<p>正方形也算是一種長方形，大大小小都要算。</p>","figure":"<svg viewBox=\"0 0 244 188\" class=\"fig\" role=\"img\" aria-label=\"3 列 4 行的方格\"><g stroke=\"#1d2b53\" stroke-width=\"3\"><rect x=\"10\" y=\"10\" width=\"224\" height=\"168\" fill=\"#e8f1fb\"/><line x1=\"10\" y1=\"10\" x2=\"234\" y2=\"10\"/><line x1=\"10\" y1=\"66\" x2=\"234\" y2=\"66\"/><line x1=\"10\" y1=\"122\" x2=\"234\" y2=\"122\"/><line x1=\"10\" y1=\"178\" x2=\"234\" y2=\"178\"/><line x1=\"10\" y1=\"10\" x2=\"10\" y2=\"178\"/><line x1=\"66\" y1=\"10\" x2=\"66\" y2=\"178\"/><line x1=\"122\" y1=\"10\" x2=\"122\" y2=\"178\"/><line x1=\"178\" y1=\"10\" x2=\"178\" y2=\"178\"/><line x1=\"234\" y1=\"10\" x2=\"234\" y2=\"178\"/></g></svg>","question":"圖中一共有幾個長方形？","input":"輸入數字","hints":["每一個長方形，都是由 2 條橫線和 2 條直線圍起來的。","圖中有 4 條橫線、5 條直線。各選 2 條，分別有幾種選法？"],"keys":[{"h":"1oi88ns.11to34h","e":"PUuz7a5ou/N1gDG8AW4Md4LUZQ+EVYzPl/qNStF3XeH7dp0rioHwO4hwpxnt3nR3DWRyoMmibQh+mtQbsOyQ0VTNewqBrJnF1f28WL/kYqw1iK2g/57IrUhXWoOQwZMJRIDMqWYmgGm3e9JzCx6fVeJ+tTPZ5+i2MYA="}]},{"day":15,"week":3,"type":"數感","title":"印刷廠之謎","story":"印刷廠替一本書印頁碼，從第 1 頁開始印。例如第 12 頁要用 2 個數字（1 和 2）。","body":"<p>印完全部頁碼，一共用了 192 個數字。</p>","figure":"","question":"這本書有幾頁？","input":"輸入數字","hints":["第 1～9 頁每頁用 1 個數字，第 10～99 頁每頁用 2 個數字。","印到第 99 頁時，已經用了 9＋180＝189 個數字。"],"keys":[{"h":"rsdihv.1ldq9x8","e":"tdzGm30mXKSEE97m7bYZwMbV6swSFWKjitbdeMHFcFTAlSegp7udU342IUj5Rj2s/9His+lpkNxc5QAzYwLQtdJBpQZvVpEZ3YSxc1BJ0OphVjTgBIp1XjaUOubpLfiWDtzTFnuFYn4Uit2NH4xMrLSSxw5qubnsgbKmdtwq/0LDql2HtYhg45D4AdCE3pZVhmTFzXsfq6nE"}]},{"day":16,"week":3,"type":"推理","title":"除夕年夜飯","story":"小羊、小猴、小雞來吃年夜飯。每人帶一道菜（魚、年糕、蘿蔔糕），穿一種顏色的衣服（紅、金、綠），三人帶的菜和衣服顏色都不一樣。","body":"<ul class=\"clues\"><li>穿紅衣服的帶了年糕</li><li>帶蘿蔔糕的穿綠色</li><li>小羊沒帶魚，也沒穿紅色</li><li>小雞沒穿金色</li></ul>","figure":"","question":"小猴帶了哪一道菜？","input":"輸入菜名","hints":["先看小羊：不能帶魚，沒穿紅色所以也不是帶年糕的人。","小羊帶蘿蔔糕、穿綠色。小雞沒穿金色，那小雞穿什麼？"],"keys":[{"h":"s4mrjw.ywer8","e":"vLSk/7MGRIuV7UIk8qilRJId+ZSVTOlG2cklQbu6cPqIhfHsCQhf5djhHComUCDQkkdXgLSlY/aF+rGI11pEGZYoti1h6YQ8AfYZbH217x4ItS0IiER2i3IMQ8qFXDdqIomk465fEE0S2dbFqTeC11NV+CjHfRwQ1I06sTR+dShSxvgU42vJPBYzLYaqFQ1w/Cpjok2UyTsz3LtKXiJk9Ej8j2L/mXoeElszpR4yBxaxqDCDI3/TNGH04HgDFDhoK3JpTTUh6Jxmli50J67GTOTes9qLdEE9Z505AFa9wVz4PbOrgNix"}]},{"day":17,"week":3,"type":"語文","title":"大年初一：拼字賀年卡","story":"大年初一，總部寄來一張賀年卡，上面的四個字被拆成了零件。","body":"<ul class=\"clues\"><li>第 1 字：「士」兵站在「口」的上面</li><li>第 2 字：今年的生肖，站在「礻」的右邊</li><li>第 3 字：把「好」右邊的「子」換成「口」</li><li>第 4 字：「立」、「日」、「心」由上到下疊起來</li></ul>","figure":"","question":"賀年卡上寫的是哪四個字？","input":"輸入四個字","hints":["2027 年是羊年。","第一個字是「吉」，第二個字是「礻」加上「羊」。"],"keys":[{"h":"1bvpci3.zh9l04","e":"xD6CyfQaQiq9M6PIEQdkR8UVM2fW5SZheJioMj6c+pYtXIh/69y9ZnBwguxhlUukotSIws5hI7wSjPI0YsurQmS8TJNOu/d6s/BHz3YrBeGVsXSGZPpctOfnK3a4mQVVWvgf2pX6q5BcSRNTvcbT3RLLQHOTMxJdF/WVuI2ls/K+HC8tI2jI9LHU4CWxZ1YoSzeiH2nZ4OzGmgZmWpxY0IEe+tf9"}]},{"day":18,"week":3,"type":"空間","title":"紅色魔術方塊","story":"一個大正方體由 4 × 4 × 4＝64 個小正方體堆成。把它的 6 個外表面全部漆成紅色，再拆開。","body":"","figure":"<svg viewBox=\"40 0 220 250\" class=\"fig\" role=\"img\" aria-label=\"由 4×4×4 個小方塊組成、外表漆成紅色的大正方體\"><polygon points=\"150.0,16.0 240.1,68.0 150.0,120.0 59.9,68.0\" fill=\"#f28b82\"/><polygon points=\"240.1,68.0 150.0,120.0 150.0,224.0 240.1,172.0\" fill=\"#d94848\"/><polygon points=\"59.9,68.0 150.0,120.0 150.0,224.0 59.9,172.0\" fill=\"#e5605a\"/><g stroke=\"#5a1414\" stroke-width=\"1.6\"><line x1=\"150.0\" y1=\"16.0\" x2=\"59.9\" y2=\"68.0\"/><line x1=\"150.0\" y1=\"16.0\" x2=\"240.1\" y2=\"68.0\"/><line x1=\"240.1\" y1=\"68.0\" x2=\"240.1\" y2=\"172.0\"/><line x1=\"240.1\" y1=\"172.0\" x2=\"150.0\" y2=\"224.0\"/><line x1=\"59.9\" y1=\"68.0\" x2=\"59.9\" y2=\"172.0\"/><line x1=\"59.9\" y1=\"172.0\" x2=\"150.0\" y2=\"224.0\"/><line x1=\"172.5\" y1=\"29.0\" x2=\"82.5\" y2=\"81.0\"/><line x1=\"127.5\" y1=\"29.0\" x2=\"217.5\" y2=\"81.0\"/><line x1=\"217.5\" y1=\"81.0\" x2=\"217.5\" y2=\"185.0\"/><line x1=\"240.1\" y1=\"146.0\" x2=\"150.0\" y2=\"198.0\"/><line x1=\"82.5\" y1=\"81.0\" x2=\"82.5\" y2=\"185.0\"/><line x1=\"59.9\" y1=\"146.0\" x2=\"150.0\" y2=\"198.0\"/><line x1=\"195.0\" y1=\"42.0\" x2=\"105.0\" y2=\"94.0\"/><line x1=\"105.0\" y1=\"42.0\" x2=\"195.0\" y2=\"94.0\"/><line x1=\"195.0\" y1=\"94.0\" x2=\"195.0\" y2=\"198.0\"/><line x1=\"240.1\" y1=\"120.0\" x2=\"150.0\" y2=\"172.0\"/><line x1=\"105.0\" y1=\"94.0\" x2=\"105.0\" y2=\"198.0\"/><line x1=\"59.9\" y1=\"120.0\" x2=\"150.0\" y2=\"172.0\"/><line x1=\"217.5\" y1=\"55.0\" x2=\"127.5\" y2=\"107.0\"/><line x1=\"82.5\" y1=\"55.0\" x2=\"172.5\" y2=\"107.0\"/><line x1=\"172.5\" y1=\"107.0\" x2=\"172.5\" y2=\"211.0\"/><line x1=\"240.1\" y1=\"94.0\" x2=\"150.0\" y2=\"146.0\"/><line x1=\"127.5\" y1=\"107.0\" x2=\"127.5\" y2=\"211.0\"/><line x1=\"59.9\" y1=\"94.0\" x2=\"150.0\" y2=\"146.0\"/><line x1=\"240.1\" y1=\"68.0\" x2=\"150.0\" y2=\"120.0\"/><line x1=\"59.9\" y1=\"68.0\" x2=\"150.0\" y2=\"120.0\"/><line x1=\"150.0\" y1=\"120.0\" x2=\"150.0\" y2=\"224.0\"/><line x1=\"240.1\" y1=\"68.0\" x2=\"150.0\" y2=\"120.0\"/><line x1=\"150.0\" y1=\"120.0\" x2=\"150.0\" y2=\"224.0\"/><line x1=\"59.9\" y1=\"68.0\" x2=\"150.0\" y2=\"120.0\"/></g></svg>","question":"恰好只有一面是紅色的小正方體有幾個？","input":"輸入數字","hints":["只有一面紅色的小方塊，一定在大正方體某一面的「中間」，不會碰到邊和角。","每一面 4 × 4 的方格中，不碰到邊的有幾格？"],"keys":[{"h":"abeq6v.52d5ri","e":"uvIkRiBavTbmMB98zXDcSFHBSvvq+nNaVBBroABYGFjZhFSpfJB4rwrFEV8CSK5A9zbG1dOJ1dd5YiNunJ59QTB0WsZmoSi8KNj4S7f1ePNokUIcLBXssjrKPLDs2k/jZ3cOu4sxvjlQmexG4p/gDZiqC00V+0Vs3GKoiP9++zqzgPBXQJSbP/yvcaLMSDOTm49ICvPffLyBVGVq7ozHUZJQUMgNjwfg2okUiA13W3iZp28gUHoZP1T+XNiLnio6hd4YmgXEdhU/1OFF4iJU"}]},{"day":19,"week":3,"type":"密碼","title":"棋盤密碼","story":"特務在地上撿到一張紙條，紙條背面畫著一張字母表。","body":"<p class=\"big code\">31　11　33　44　15　42　33</p><table class=\"poly\"><tr><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr><tr><td>F</td><td>G</td><td>H</td><td>I/J</td><td>K</td></tr><tr><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td></tr><tr><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td></tr><tr><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr></table>","figure":"","question":"紙條上寫的是哪個英文單字？","input":"輸入英文","hints":["每組都是兩位數，把它拆成兩個數字，分別代表「第幾列」和「第幾個」。","11 是第 1 列第 1 個字母：A。"],"keys":[{"h":"p5rrzw.1l77q82","e":"I9Q57aJcnBuOjau1oLl1X1Fc+r0bWFCtH8/5hH5NZVfWELbbxDMoMwawWuuyNf14778HPmYJXhpcawiBESxyVDZlC53/2R6JIBGDXnx+dg8mGwas6mgRbJx+EQYzZhB8jZxSlQDdaeOsp4UWwTYkpRyhIwhBNARaqAzX+a2YE2k2A8cFqyENXmcV9a0ReA/0MlRp3BFgXQbSri92xyHcMhsxYWJZo6YgrFTYqgigGP8mc/f3yhBJ4R7S/2F0Ig=="}]},{"day":20,"week":3,"type":"推理","title":"真話島","story":"島上住著兩族人：誠實族永遠說真話，說謊族永遠說假話。你遇到 A、B、C 三位居民。","body":"<ul class=\"clues\"><li>A：「我們三個裡面，誠實族剛好只有一位。」</li><li>B：「A 說的是假話。」</li><li>C：「B 和我是同一族。」</li></ul>","figure":"","question":"三人之中，誠實族有幾位？","input":"輸入數字","hints":["A 和 B 說的話互相矛盾，兩人一定是一位誠實、一位說謊。","先假設 A 是誠實族，看看 C 的話會不會出問題。"],"keys":[{"h":"1tjgqua.deg0bi","e":"f54urNbkHcmrcYrxQrq71fkKj5ySuZ3n/W4/1JJA4Njw51IpKPQDA/67q28oEalvtCqRZ7a+lPTt66AmjOY5XABIp1mhaHW6xXWB2lSNse584Ph/3d+8ZQYNs4+tRRL26aqJhyCV84fE5zhufvwPW+AgLeIzxlAkP0W2HDxJvuCN0O3vgbuMxta4pvHaG/uaLz9Kp6ItFw48mJFa4TjETRGryQxWwHQNouaTCeV4mkEPvUwiq8vVrUIRvo19UzbHoUEw91RgOTyEkpT+qDU06rGFfMmT+gOfNF4eQ/qPj+oKaufnz5pBYk/gKsax+mNs7GPcaLdX66K4V85h409YVdUA/49BL5GyrEYYQ5LFc/f3elEBii1z2Ep0ptrOGC7+ZrmtAMk+Rzf5"},{"h":"dzb6kr.2km44n","e":"yoVeFJAd3nI2BgjCnTIyJfijRsIZkXGjH2k48JEJ7DLEKEyiVPMgVahKGJzn3gyJB4uB9qSPEa5La8PevqGduofwqcZIjWiUW7Rqqlmi1hmEIIDrkzTUlbLKpS0XdtnI8p29kvdVMUiN6bLgyYLUdJ3TBfZQMeshdNAEQicml4z3IOHdHnarMT+vaDKZ+RBgfb/IuH72al7imQ1QFSHOXNlx8zQaha08jiHjWLExPFc/reOirJ0Rbd6zCJSxveH4UZI4ggEeEmyYb3iSktoXFsEtps6qZt0UTyEDkF7LEyawHEHm7BxdR2V3lFLsM9BGMjfm82xnc7Vd2JX3+V5GI2IB0zCpz3pcJIDur9fOsTbueac6V/tJwYEYL8AKFq1+KQxAL9HU4hss"},{"h":"a1jnyu.13ld67d","e":"cCJZ4ygnffYbt3D/WDbW5Yyuolx+cpxBai64mS+jcQAd6ykrZKe6xxEPEy3bKFK5/Dx8dHHPEjQKy+zO4RXwrg/ZRDyS9WaGWF5Elsf6W2psVtekXxVYSuOzh+jMwDUfTtwWCt0QQ94qjaeFbZT0an1WmSpbxezKlUm1LXcsUHWtDFn3NqJZBupeqvlqEj6rTQxqeebivQ3XLA/W6zKK2paLfp8Z5SXD4J6pKUjP/XOtkRDVDG3d++1U5RRsKM4Me4f1INg5eLQFtmVoT67h60ZiLhBYbusre9pfA/XI5GWx+Yva9TzQSzrfKf1b9NigZSH+JwjjgO++17jyYkbwJv3I62rfbU6SuJbRT6XQEXiKmNjrME27d4K+xAugIaXZSWETth3VH9eh"},{"h":"1rsrpga.1ohwab8","e":"aeeYs8GK8Gx9ZWsO95/3Eu5EcHHPwQRh288BqILpCEv3E4qk4+w8aGOdB4XyHk7FbdPMjt9yJpx2TQ555vbYGL4pdMY6WEEYakeA5idlPUkOSe150K1h5GWdpeXwUtxHbTTQln96mrDr6ZN7DTIs5US237FoFZ0Y/onzV/X6dRiCoHIAoZoq+qeJZKzK1KbUjFAljPtT7ZSfXBIwqm435iykiGtHuXzYxec1riow8Axe6D98lX42hpnF0+yruKu+Prc37yHv+XC92X1v/OchGhPEFZdBx5Cg1ftxvtg0RM2VzTyrG+nun7o3lxIk6lAkSo4ne1yWFWAnuXheAaV5UdNIurwtLDwTQxQd5Z9uYEuJukXLMbfFRyMwM/4oj+bFvHPtbOLWX2++"},{"h":"wtn9uz.8gmmvw","e":"qxC4Yo/TX3PmRxaeOSCO2E3E5Qt/KPG06SUpu8VEwMmaotbYGCBz/PVpaJppiWlIUovXvdF1UxnEtzwlTuH7OEzBp07SrjlfsYj9LLZSBlY52SX8LZB35nHrLaIx7bszxHPrZRvxZbY/lQZjpbtfdTdbZaqawTrR5sWsKrEBRnuMpk60F1czqZopp5BmZRA8HmictocCSb8GZ1g6blnj8Dgx2+n9war3wdJCgwoyLLtGMKEnJ5ECrJ0IuNV85TMlGigQJvp0xIrZPcs4Qu8sc/wOPGXArpInTOiPNKQAkiD/10Zjz4ZmbN9+A24YTPAnA8mgoNJR9sElRZyuKM2sqINq+zQR9VI+8Z7PB3uTiu+r802O5Do41AElaCbKgq3n7NK3BG4+vda7"},{"h":"1wa0312.bko3pm","e":"nmTNYl7nGhbFtYfqrKMxjg9GxP86yhND88Ii+ooSCsrU2YGNwr4bJXtK8MpkjTWLoM3E9+7lO++2fPrJ27UwuXmg0em9XtRo3q4dMPh22KNxtGvgF7tgx5w34aeBbXvUiYmBm4wja5eytT66OWoukekpwVSNNXSiDlfwnpKME2TpyE5d4RBkeT/y0hlWJyvWFgm2s/9dwL42d1eHN7U4xqy1mYblN1Lc9GixuyGyhySmd8Bxf9ohiEojSoMBUmH3Z+qcrylEg29yDDP0IO2ml3mnTS2ynC0y2MGx92/ruJw9HHc1C92WuTN+hv0VfqFG9AddCdgAcdAyTN7cPY3tCpRq9B6l7HPNprE+5Rk9uNuryaDpo1cY3oLsGT5Slbp1yF1hxXo/rilP"},{"h":"1fl5evh.a87e04","e":"dp/BoT+KAn55swCdb0YpiF76WpYdYPVSn/Jld4U5nHJnGOOlNZprqJMXspD4TDFkRTtk4Y5mgBUe0Yr+cz7gjskuj4RhzlOL85oTktzILluiteQoEi/93wP6GWQKnkxgRO/tGDRpvkoxcOZL/oGXK5QDH534+arrcVCjmzvc1lhUkYlaaAlO76RuzldHWfUfg5CuIQ6nbzue05DjYoQeqA7F+u4vHw8uYhz08pKOCoRkBwU155oZDcSkVTOYlq80R8NYiNJwby2rtKZeQXsIo0MsYCve9kO5DopzLhyDfI/6MjqW+m8AKqdr3UvtZvO53bd587poO/JOUkk9GJB40RJUyowIE6IZbWvlAKdyHfCFTDzzLIikIr+9BvDf5vBVpjWsY4G+hs28"},{"h":"1lr8wv0.zcb5v4","e":"l4EU7wPMOVYiLNd7MUGmLSHKqY5Jc8HxRVdcO40hsQj63Gj6AyUfqgmwsV8sRsMgAUkmSt7yPblgobxInDS0K+BoRj91UEd9rjrxMvbkNrbHO7GDkocuFiJmWoAolPezz09Dg9mzDu2dGuyAeBKreiW14L7qf9FwdAWOE+J/UN7HtQUk+PZEC58M2/fdKHwWVfUA+6qsvW4rhU4DqXMAvrN8yyLazkWribFkCT+pHGklscYpsV6wBY9zLZxcv1EBOFCdN9nvImszsfpUGuv4H78GUPSbJ/OEBqzeWcCm2hKxob0QsrAeBnKCCd/W9/rAVjR6FVxQSXsnNdbV/GitbRLtxfSr6MEemXZnNiFV4504fWA6pZuIwB5bFUA/5aHIgL7KwmkSRCx+"},{"h":"1vby8p1.1vanyb6","e":"ZVf/8cAQy6hHlh1i3mWL1IITvdJflHqKMBuZZPJmCKyDAX+t4Klpwkqo4KNnrKQbE0FJ008j35HfuOZXDez64nEadBpWoIMMkfhfK0QklRe0LlAwfCLlCFA0YBSrpAGuH/u0gVFGBQgsEoBvGxevZaGai5KRiVsH6gb4XkENHzFmLEAAT1Mnjf4yFLeYx/opDQJwQrxvF0T4VMxLiNe6m2srfWeXTX3IEA+r43e4Uzj7qH0K5UtC6JJqS+SL8owt0rTrQsydbvExKiNqtBhtpQi3hnanpnftG9aj1ZB8jFrQfG2CKvwz71LiQ6YzYGC8JQgejQsq0Om6nnewnq/PcvZ+Hvzyc1GaxJToQYOL5avNb4iNDvnZz7xfMnr/0XLicGg/BNvJ+02O"}]},{"day":21,"week":3,"type":"綜合","title":"最終任務：總部保險箱","story":"寒假最後一天！總部保險箱的密碼是一個四位數。","body":"<ul class=\"clues\"><li>四個數字都不一樣</li><li>千位數字是百位數字的 2 倍</li><li>十位數字等於「千位數字 × 百位數字」再加 6</li><li>四個數字加起來是 20</li></ul>","figure":"","question":"保險箱密碼是多少？","input":"輸入四位數","hints":["千位數字不能是 0，所以百位數字至少是 1。百位數字可以大到多少？","百位如果是 2，十位會變成 4 × 2＋6＝14，不是一個數字。"],"keys":[{"h":"12q3jw3.1ki5fl2","e":"vpZDDX12dZEqKbIHTfYYIV00Y7tRmZ5xmGOMJrReTZ52m6OCh5r2F7h9d/PZG3FjqOtJk8omXMBCMrFWQVWVTTmJChPV/oAe4xm3zUlNDV76Jbt/LYoWPLXWfjSXyFQnVkCmM1iMVjlAHxC95hC+g4UIYcWkj6nOC8OChprrNv+MIN8AFxnTkvGPBDF9BvbwiI7ffGvp3RXqfDbQokZeODYR1LYERLndzunMw6+25apxeXcx7dsBScLsWpa5ehOnQEMY0K5BVVw/NbiS6MxkCcRKYxRDABYX998ZaPn/a/OAwT2L"}]}],"weeks":[{"n":0,"name":"報到","badge":""},{"n":1,"name":"第一週｜見習特務","badge":"見習特務徽章"},{"n":2,"name":"第二週｜正式特務","badge":"正式特務徽章"},{"n":3,"name":"第三週｜王牌特務","badge":"王牌特務徽章"}]};
+
+/* ===== 錯誤記錄積木 ===== */
+var ERR_KEY = 'wc2027_errors';
+function logError(msg){
+  try{
+    var list = JSON.parse(localStorage.getItem(ERR_KEY) || '[]');
+    list.push(new Date().toISOString() + ' ' + msg);
+    while(list.length > 20) list.shift();
+    localStorage.setItem(ERR_KEY, JSON.stringify(list));
+  }catch(e){}
+}
+window.addEventListener('error', function(e){ logError((e.message||'error') + ' @' + (e.lineno||'')); });
+
+/* ===== 守門：老師模式與日期 ===== */
+var params = new URLSearchParams(location.search);
+var TEACHER = params.has('teacher') || /teacher/.test(location.hash);
+var simDate = null;
+function todayStr(){
+  if (TEACHER && simDate) return simDate;
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function addDays(ymd, n){
+  var p = ymd.split('-').map(Number);
+  var d = new Date(Date.UTC(p[0], p[1]-1, p[2] + n));
+  return d.toISOString().slice(0,10);
+}
+function diffDays(a, b){ // b - a
+  var pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+  return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2]) - Date.UTC(pa[0],pa[1]-1,pa[2])) / 86400000);
+}
+function unlockDate(day){ return day === 0 ? null : addDays(START, day - 1); }
+function isOpen(lv){
+  if (lv.day === 0) return true;
+  if (TEACHER && !simDate) return true;
+  return todayStr() >= unlockDate(lv.day);
+}
+function fmtMD(ymd){ var p = ymd.split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+var WEEKDAY = ['日','一','二','三','四','五','六'];
+function weekdayOf(ymd){ var p = ymd.split('-').map(Number); return WEEKDAY[new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()]; }
+
+/* ===== 工具箱：記憶（localStorage） ===== */
+var STORE_KEY = TEACHER ? 'wc2027_v1_teacher' : 'wc2027_v1';
+var memoryOnly = false, mem = null;
+function load(){
+  if (mem) return mem;
+  try{ mem = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }
+  catch(e){ memoryOnly = true; logError('load: ' + e.message); }
+  if (!mem || typeof mem !== 'object' || !mem.levels) mem = {schema:1, levels:{}};
+  return mem;
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(mem)); }
+  catch(e){ memoryOnly = true; logError('save: ' + e.message); }
+}
+function rec(day){
+  var m = load();
+  if (!m.levels[day]) m.levels[day] = {solved:false, stars:0, hints:0, attempts:0};
+  return m.levels[day];
+}
+function totals(){
+  var m = load(), solved = 0, stars = 0;
+  DATA.levels.forEach(function(lv){
+    if (lv.day === 0) return;
+    var r = m.levels[lv.day];
+    if (r && r.solved){ solved++; stars += r.stars; }
+  });
+  return {solved:solved, stars:stars};
+}
+function weekDone(w){
+  var m = load();
+  return DATA.levels.filter(function(lv){ return lv.week === w; })
+    .every(function(lv){ var r = m.levels[lv.day]; return r && r.solved; });
+}
+
+/* ===== 入口：畫面 ===== */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function lvByDay(day){ return DATA.levels.filter(function(l){ return l.day === day; })[0]; }
+
+function renderStatus(){
+  var t = todayStr(), n = diffDays(START, t) + 1, msg;
+  if (n < 1) msg = '任務在 <b>1/21（四）</b>開始，還有 <b>' + (1 - n) + '</b> 天。先去完成「報到測驗」吧！';
+  else if (n <= 21) msg = '今天是寒假第 <b>' + n + '</b> 天，第 ' + n + ' 關已經開放！錯過的任務也能補玩。';
+  else msg = '寒假任務全部開放了，還沒破解的關卡隨時可以挑戰。';
+  if (memoryOnly) msg += '<br>這個瀏覽器無法儲存進度，關掉網頁後紀錄會消失。';
+  document.getElementById('status').innerHTML = msg;
+  var tt = totals();
+  document.getElementById('statSolved').textContent = '已破解 ' + tt.solved + ' / 21';
+  document.getElementById('statStars').textContent = tt.stars + ' / 63';
+}
+
+function dayCard(lv){
+  var r = load().levels[lv.day], open = isOpen(lv), today = todayStr();
+  var cls = 'day', inner = '';
+  if (lv.day === 0){
+    inner = '<span class="dn">練習</span><span class="dd">0</span><span class="dt">報到測驗</span>';
+  } else {
+    var ud = unlockDate(lv.day);
+    inner = '<span class="dn">第 ' + lv.day + ' 關</span><span class="dd">' + fmtMD(ud) + '</span><span class="dt">' + (FEST[lv.day] ? FEST[lv.day] : '星期' + weekdayOf(ud)) + '</span>';
+    if (ud === today) cls += ' today';
+    if (FEST[lv.day]) cls += ' fest';
+  }
+  if (r && r.solved){ cls += ' solved'; inner += '<span class="ds">' + '★'.repeat(r.stars) + '</span>'; }
+  else if (open){ cls += ' open'; inner += '<span class="dt">' + esc(lv.type) + '</span>'; }
+  else { cls += ' locked'; inner += '<span class="dt">🔒</span>'; }
+  return '<button class="' + cls + '" data-day="' + lv.day + '"' + (open ? '' : ' disabled aria-disabled="true"') + ' aria-label="第 ' + lv.day + ' 關">' + inner + '</button>';
+}
+
+function renderHome(){
+  renderStatus();
+  var h = '';
+  h += '<section class="card week"><h2>報到</h2><div class="wnote">從 1/21 到 2/10，每天解鎖一份新任務。提示用得越少，星星越多：不看提示 3 顆、看 1 個提示 2 顆、看 2 個提示 1 顆。答錯不扣分，想清楚再試！</div><div class="grid">' + dayCard(lvByDay(0)) + '</div></section>';
+  DATA.weeks.forEach(function(w){
+    if (w.n === 0) return;
+    var lvs = DATA.levels.filter(function(l){ return l.week === w.n; });
+    h += '<section class="card week"><h2>' + esc(w.name) + '</h2><div class="grid">' + lvs.map(dayCard).join('') + '</div>';
+    h += '<div class="badge-row">' + (weekDone(w.n) ? '🏅 已獲得「' + esc(w.badge) + '」' : '') + '</div></section>';
+  });
+  var home = document.getElementById('home');
+  home.innerHTML = h;
+  Array.prototype.forEach.call(home.querySelectorAll('.day:not([disabled])'), function(b){
+    b.addEventListener('click', function(){ openLevel(Number(b.getAttribute('data-day'))); });
+  });
+}
+
+function show(which){
+  document.getElementById('home').classList.toggle('hidden', which !== 'home');
+  document.getElementById('level').classList.toggle('hidden', which !== 'level');
+  window.scrollTo(0, 0);
+}
+
+var current = null;
+function openLevel(day){
+  var lv = lvByDay(day);
+  if (!lv || !isOpen(lv)) return;
+  current = lv;
+  renderLevel();
+  show('level');
+  try{ history.pushState({day:day}, '', location.search + '#d' + day + (TEACHER && !/teacher/.test(location.search) ? '-teacher' : '')); }catch(e){}
+}
+
+function renderLevel(){
+  var lv = current, r = rec(lv.day);
+  var dateTxt = lv.day === 0 ? '練習關' : '第 ' + lv.day + ' 關｜' + fmtMD(unlockDate(lv.day)) + (FEST[lv.day] ? ' ' + FEST[lv.day] : '');
+  var h = '<section class="card level">';
+  h += '<div class="level-head"><button class="btn ghost small" id="back">← 任務地圖</button><span class="tag ' + esc(lv.type) + '">' + esc(lv.type) + '</span><span class="meta" style="margin:0">' + esc(dateTxt) + '</span></div>';
+  h += '<h2>' + esc(lv.title) + '</h2><div class="story">' + esc(lv.story) + '</div>';
+  if (lv.figure) h += lv.figure;
+  if (lv.body) h += lv.body;
+  h += '<div class="qbox"><div class="q">' + esc(lv.question) + '</div>';
+  if (!r.solved){
+    h += '<form class="ansrow" id="ansForm" autocomplete="off"><input id="ans" type="text" inputmode="' + (/數/.test(lv.input) ? 'numeric' : 'text') + '" placeholder="' + esc(lv.input) + '" aria-label="答案"><button class="btn orange" type="submit">送出</button></form>';
+    h += '<div class="fb" id="fb" aria-live="polite"></div>';
+  }
+  h += '</div>';
+  h += '<div class="hints" id="hints"></div>';
+  h += '<div id="solvedArea"></div>';
+  h += '</section>';
+  document.getElementById('level').innerHTML = h;
+  document.getElementById('back').addEventListener('click', goHome);
+  renderHints();
+  if (r.solved) renderSolved();
+  else {
+    document.getElementById('ansForm').addEventListener('submit', function(e){ e.preventDefault(); checkAnswer(); });
+  }
+}
+
+function renderHints(){
+  var lv = current, r = rec(lv.day), h = '';
+  for (var i = 0; i < r.hints; i++) h += '<div class="hint"><b>提示 ' + (i+1) + '：</b>' + esc(lv.hints[i]) + '</div>';
+  if (!r.solved && r.hints < lv.hints.length){
+    var left = 3 - r.hints - 1;
+    h += '<div style="margin-top:8px"><button class="btn ghost small" id="btnHint">看提示 ' + (r.hints + 1) + '（這關最多 ' + Math.max(left,1) + ' 顆星）</button></div>';
+  }
+  document.getElementById('hints').innerHTML = h;
+  var b = document.getElementById('btnHint');
+  if (b) b.addEventListener('click', function(){
+    var rr = rec(current.day);
+    if (rr.hints < current.hints.length){ rr.hints++; save(); renderHints(); }
+  });
+}
+
+var WRONG_MSGS = ['還不是喔，再看一次線索！', '差一點點？檢查一下每一條線索。', '不對喔。卡住的話可以看提示。', '再試一次！把想法寫在紙上會更清楚。'];
+
+function checkAnswer(){
+  var lv = current, r = rec(lv.day);
+  var input = document.getElementById('ans'), fb = document.getElementById('fb');
+  var raw = input.value;
+  if (!wcNorm(raw)){ fb.className = 'fb bad'; fb.textContent = '先輸入答案再送出。'; return; }
+  var h = wcHashStr(wcAnsKey(lv.day, raw)), hit = null;
+  for (var i = 0; i < lv.keys.length; i++) if (lv.keys[i].h === h) hit = lv.keys[i];
+  r.attempts++;
+  if (!hit){
+    save();
+    fb.className = 'fb bad';
+    fb.textContent = WRONG_MSGS[(r.attempts - 1) % WRONG_MSGS.length];
+    input.select();
+    return;
+  }
+  r.solved = true;
+  r.stars = Math.max(1, 3 - r.hints);
+  r.solvedAt = new Date().toISOString();
+  try{ r.explain = wcDecrypt(hit.e, wcAnsKey(lv.day, raw)); }catch(e){ logError('decrypt ' + lv.day + ': ' + e.message); }
+  save();
+  renderLevel();
+}
+
+function renderSolved(){
+  var lv = current, r = rec(lv.day);
+  var h = '<div class="solvedbox"><div class="stars">' + '★'.repeat(r.stars) + '<span style="color:#d6dce8">' + '★'.repeat(3 - r.stars) + '</span></div>';
+  h += '<div><b>破解成功！</b>' + (lv.day === 0 ? '' : '這關拿到 ' + r.stars + ' 顆星。') + '</div>';
+  if (r.explain) h += '<div style="margin-top:8px"><b>解析：</b>' + esc(r.explain) + '</div>';
+  h += '<div class="meta">嘗試 ' + r.attempts + ' 次・使用提示 ' + r.hints + ' 個</div>';
+  var nxt = lvByDay(lv.day + 1);
+  h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="toMap">回任務地圖</button>';
+  if (nxt && isOpen(nxt) && !(load().levels[nxt.day] || {}).solved) h += '<button class="btn orange" id="toNext">挑戰第 ' + nxt.day + ' 關</button>';
+  h += '</div>';
+  if (lv.week && weekDone(lv.week) && lv.day % 7 === 0) h += '<div class="badge-row">🏅 你獲得了「' + esc(DATA.weeks[lv.week].badge) + '」！</div>';
+  h += '</div>';
+  document.getElementById('solvedArea').innerHTML = h;
+  document.getElementById('toMap').addEventListener('click', goHome);
+  var tn = document.getElementById('toNext');
+  if (tn) tn.addEventListener('click', function(){ openLevel(lv.day + 1); });
+}
+
+function goHome(){
+  current = null;
+  renderHome();
+  show('home');
+  try{ history.pushState({}, '', location.search + (TEACHER && !/teacher/.test(location.search) ? '#teacher' : '')); }catch(e){}
+}
+window.addEventListener('popstate', function(){
+  var m = /#d(\d+)/.exec(location.hash);
+  if (m && lvByDay(Number(m[1])) && isOpen(lvByDay(Number(m[1])))){ current = lvByDay(Number(m[1])); renderLevel(); show('level'); }
+  else { current = null; renderHome(); show('home'); }
+});
+
+/* ===== 通關證明 ===== */
+function openCert(){
+  var t = totals(), m = load();
+  var badges = DATA.weeks.filter(function(w){ return w.n > 0 && weekDone(w.n); }).map(function(w){ return '🏅 ' + esc(w.badge); });
+  var h = '<h2>通關證明</h2>';
+  h += '<div>已破解 <b>' + t.solved + '</b> / 21 關，共 <b>' + t.stars + '</b> 顆星</div>';
+  h += '<div style="margin:6px 0">' + (badges.length ? badges.join('<br>') : '完成一整週的任務就能拿到徽章！') + '</div>';
+  h += '<div>開學後把這組通關碼給老師看：</div><div class="codebig">' + wcCertCode(t.solved, t.stars) + '</div>';
+  h += '<div class="meta">通關碼會隨著你的進度改變。</div>';
+  h += '<div style="margin-top:10px"><button class="btn" id="closeModal">關閉</button></div>';
+  document.getElementById('modalBody').innerHTML = h;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+}
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+document.getElementById('btnCert').addEventListener('click', openCert);
+document.getElementById('modal').addEventListener('click', function(e){ if (e.target.id === 'modal') closeModal(); });
+
+/* ===== 老師模式 ===== */
+function renderTeacher(){
+  if (!TEACHER) return;
+  var errs = [];
+  try{ errs = JSON.parse(localStorage.getItem(ERR_KEY) || '[]'); }catch(e){}
+  var h = '<div class="teacherbar"><b>老師預覽模式</b>：全部關卡開放，進度和學生分開存放。';
+  h += '<div style="margin-top:6px">模擬日期（看學生那天會看到什麼）：<input type="date" id="simDate" min="2027-01-01" max="2027-02-28" value="' + (simDate || '') + '"> <button class="btn small ghost" id="simClear">取消模擬</button></div>';
+  h += '<details><summary>驗證學生的通關碼</summary><div style="margin-top:6px">通關碼：<input id="vcode" placeholder="例如 21-58-AB12" style="width:150px"> <button class="btn small" id="vbtn">驗證</button> <span id="vres"></span></div></details>';
+  h += '<details><summary>清除預覽進度</summary><div style="margin-top:6px">只會清除老師預覽模式的紀錄，不影響學生。<button class="btn small" id="resetT">清除</button></div></details>';
+  h += '<details><summary>錯誤記錄（' + errs.length + '）</summary><pre>' + esc(errs.join('\n') || '目前沒有錯誤') + '</pre></details>';
+  h += '</div>';
+  document.getElementById('teacherbar').innerHTML = h;
+  document.getElementById('simDate').addEventListener('change', function(e){ simDate = e.target.value || null; goHome(); renderTeacher(); });
+  document.getElementById('simClear').addEventListener('click', function(){ simDate = null; goHome(); renderTeacher(); });
+  document.getElementById('vbtn').addEventListener('click', function(){
+    var v = document.getElementById('vcode').value.trim().toUpperCase().replace(/\s/g,'');
+    var m = /^(\d{1,2})-(\d{1,2})-([0-9A-Z]{4})$/.exec(v), out;
+    if (!m) out = '格式是「數字-數字-四碼」';
+    else out = (wcCertCode(Number(m[1]), Number(m[2])) === v && Number(m[1]) <= 21 && Number(m[2]) <= Number(m[1]) * 3 && Number(m[2]) >= Number(m[1]))
+      ? '✅ 正確：破解 ' + Number(m[1]) + ' 關、' + Number(m[2]) + ' 顆星' : '❌ 這組通關碼不正確';
+    document.getElementById('vres').textContent = out;
+  });
+  document.getElementById('resetT').addEventListener('click', function(){
+    var b = document.getElementById('resetT');
+    if (b.getAttribute('data-armed') !== '1'){ b.setAttribute('data-armed','1'); b.textContent = '再按一次確認清除'; return; }
+    mem = {schema:1, levels:{}}; save(); goHome(); renderTeacher();
+  });
+}
+
+/* ===== 啟動 ===== */
+try{
+  renderTeacher();
+  var m0 = /#d(\d+)/.exec(location.hash);
+  if (m0 && lvByDay(Number(m0[1])) && isOpen(lvByDay(Number(m0[1])))){ current = lvByDay(Number(m0[1])); renderHome(); renderLevel(); show('level'); }
+  else { renderHome(); show('home'); }
+}catch(e){ logError('init: ' + e.message); document.getElementById('home').innerHTML = '<div class="card">網頁載入時出了問題，請重新整理一次。</div>'; }
+</script>
+</body>
+</html>
