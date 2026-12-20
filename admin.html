@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寒假特務學院｜老師後台</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--navy:#1d2b53;--ice:#e8f1fb;--orange:#ff8a3d;--red:#d94848;--gold:#f5b301;--green:#2e9e6b;--muted:#5e6b86;--line:#cfdbee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--ice);color:var(--navy);font-size:16px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:4px 0 2px}
+.muted{color:var(--muted);font-size:14px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px rgba(29,43,83,.1);margin-top:14px}
+.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;background:var(--navy);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+input{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;width:220px}
+.msg{min-height:1.5em;font-weight:700;margin-top:8px}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sum span{background:var(--ice);border-radius:10px;padding:6px 12px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;white-space:nowrap}
+th{background:#f4f7fc;position:sticky;top:0}
+td.l{font-weight:700}
+.s3{color:var(--gold)}.s2{color:#d49a00}.s1{color:#b07d00}.s0{color:#cfd6e3}
+h2{font-size:19px;margin:0 0 8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>寒假特務學院｜老師後台</h1>
+  <div class="muted">只有輸入老師密碼的裝置看得到。這台裝置驗證過一次後會記住。</div>
+
+  <section class="card" id="loginCard">
+    <h2>輸入老師密碼</h2>
+    <form id="loginForm"><input id="pw" type="password" autocomplete="current-password" placeholder="老師密碼" aria-label="老師密碼"> <button class="btn" type="submit">進入</button></form>
+    <div class="msg" id="loginMsg"></div>
+    <details style="margin-top:10px"><summary>第一次使用：設定老師密碼</summary>
+      <div class="muted" style="margin:6px 0">只能設定一次，設定後無法從這裡更改。密碼至少 6 個字，請自己記好。</div>
+      <form id="setupForm"><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼" aria-label="新密碼"> <input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" aria-label="再輸入一次新密碼"> <button class="btn ghost" type="submit">設定</button></form>
+      <div class="msg" id="setupMsg"></div>
+    </details>
+  </section>
+
+  <section id="board" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">全班進度</h2>
+        <div><button class="btn ghost" id="refresh">重新整理</button></div>
+      </div>
+      <div class="muted" id="updated"></div>
+      <div class="sum" id="sum"></div>
+    </div>
+    <div id="classes"></div>
+  </section>
+  <div class="muted" style="margin-top:20px">v3｜資料只有班級、座號、關卡、星星和時間，沒有學生姓名。</div>
+</div>
+
+<script>
+{
+const FB = {
+  "apiKey": "AIzaSyDhvdBqr6-vKd0gzmOB4P9IEkcp_j0hXR4",
+  "authDomain": "winter-challenge-b588a.firebaseapp.com",
+  "projectId": "winter-challenge-b588a",
+  "storageBucket": "winter-challenge-b588a.firebasestorage.app",
+  "messagingSenderId": "864382910939",
+  "appId": "1:864382910939:web:11fbd9f72418dfa06ee7fe"
+};
+const CLASSES = ['301','304','402','501','503','507','601','602','603','605','606'];
+const BASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fs, db, uid;
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wc2027-teacher|' + text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function msg(id, text, good){ const e = $(id); e.textContent = text; e.className = 'msg ' + (good ? 'good' : 'bad'); }
+
+async function boot(){
+  if (!FB){ msg('loginMsg', '後台還沒連上資料庫。'); return; }
+  const loader = window.__wcFbLoader || (() => Promise.all([import(BASE+'firebase-app.js'), import(BASE+'firebase-auth.js'), import(BASE+'firebase-firestore.js')]));
+  const [appM, authM, fsM] = await loader();
+  const app = appM.initializeApp(FB);
+  fs = fsM; db = fs.getFirestore(app);
+  const cred = await authM.signInAnonymously(authM.getAuth(app));
+  uid = cred.user.uid;
+  try{
+    const t = await fs.getDoc(fs.doc(db, 'teachers', uid));
+    if (t.exists()) return showBoard();
+  }catch(e){}
+}
+
+async function register(pw){
+  const h = await sha256(pw);
+  await fs.setDoc(fs.doc(db, 'teachers', uid), {h});
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('pw').value;
+  if (!pw){ msg('loginMsg', '請輸入密碼。'); return; }
+  msg('loginMsg', '驗證中……', true);
+  try{ await register(pw); $('pw').value = ''; showBoard(); }
+  catch(err){ msg('loginMsg', '密碼不對，或還沒設定過老師密碼。'); }
+});
+
+$('setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('pw1').value, b = $('pw2').value;
+  if (a.length < 6){ msg('setupMsg', '密碼至少 6 個字。'); return; }
+  if (a !== b){ msg('setupMsg', '兩次輸入的密碼不一樣。'); return; }
+  try{
+    await fs.setDoc(fs.doc(db, 'config', 'teacher'), {h: await sha256(a)});
+    await register(a);
+    $('pw1').value = $('pw2').value = '';
+    msg('setupMsg', '設定完成！', true);
+    showBoard();
+  }catch(err){ msg('setupMsg', '老師密碼已經設定過了，請直接在上面輸入密碼。'); }
+});
+
+async function showBoard(){
+  $('loginCard').classList.add('hidden');
+  $('board').classList.remove('hidden');
+  await loadBoard();
+}
+
+async function loadBoard(){
+  $('updated').textContent = '讀取中……';
+  let snap;
+  try{ snap = await fs.getDocs(fs.collection(db, 'progress')); }
+  catch(e){ $('updated').textContent = '讀取失敗，請重新整理。'; return; }
+  // 同一個班級座號可能來自不同裝置，逐關取最高星數合併
+  const students = {};
+  snap.forEach(d => {
+    const v = d.data();
+    if (CLASSES.indexOf(v.cls) < 0) return;
+    const key = v.cls + '-' + v.seat;
+    const s = students[key] || (students[key] = {cls: v.cls, seat: v.seat, levels: {}, at: 0, devices: 0});
+    s.devices++;
+    for (const [k, st] of Object.entries(v.levels || {})) s.levels[k] = Math.max(s.levels[k] || 0, Number(st) || 0);
+    const t = v.updatedAt && v.updatedAt.toMillis ? v.updatedAt.toMillis() : 0;
+    if (t > s.at) s.at = t;
+  });
+  const list = Object.values(students);
+  list.forEach(s => { s.solved = Object.keys(s.levels).length; s.stars = Object.values(s.levels).reduce((a, b) => a + b, 0); });
+  const fmt = t => t ? new Date(t).toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}) : '—';
+  $('updated').textContent = '讀取時間：' + fmt(Date.now());
+  const done = list.filter(s => s.solved === 21).length;
+  $('sum').innerHTML = `<span>有紀錄 ${list.length} 人</span><span>21 關全破 ${done} 人</span>`;
+  let h = '';
+  for (const c of CLASSES){
+    const rows = list.filter(s => s.cls === c).sort((a, b) => a.seat - b.seat);
+    if (!rows.length) continue;
+    h += `<section class="card"><h2>${esc(c)} 班（${rows.length} 人）</h2><div class="scroll"><table><thead><tr><th>座號</th><th>破解</th><th>星星</th><th>最後更新</th>`;
+    for (let d = 1; d <= 21; d++) h += `<th>${d}</th>`;
+    h += '</tr></thead><tbody>';
+    for (const s of rows){
+      h += `<tr><td class="l">${esc(s.seat)}</td><td>${s.solved}</td><td>${s.stars}</td><td>${esc(fmt(s.at))}</td>`;
+      for (let d = 1; d <= 21; d++){ const st = s.levels[String(d)] || 0; h += `<td class="s${st}">${st ? '★'.repeat(st) : '·'}</td>`; }
+      h += '</tr>';
+    }
+    h += '</tbody></table></div></section>';
+  }
+  $('classes').innerHTML = h || '<section class="card">目前還沒有學生的紀錄。</section>';
+}
+$('refresh').addEventListener('click', loadBoard);
+boot().catch(e => msg('loginMsg', '連不上資料庫，請檢查網路後重新整理。'));
+}
+</script>
+</body>
+</html>
