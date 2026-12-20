@@ -15,7 +15,10 @@ h1{font-size:24px;margin:4px 0 2px}
 .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px rgba(29,43,83,.1);margin-top:14px}
 .btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;background:var(--navy);color:#fff;cursor:pointer}
 .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
-input{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;width:220px}
+input,select{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;width:220px}
+select{width:auto}
+.rbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font:inherit;font-size:13px;cursor:pointer;color:var(--navy)}
+.rbtn.armed{background:var(--red);color:#fff;border-color:var(--red)}
 .msg{min-height:1.5em;font-weight:700;margin-top:8px}
 .msg.bad{color:var(--red)}.msg.good{color:var(--green)}
 .sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
@@ -55,9 +58,15 @@ h2{font-size:19px;margin:0 0 8px}
       <div class="muted" id="updated"></div>
       <div class="sum" id="sum"></div>
     </div>
+    <div class="card">
+      <h2>重設學生密碼</h2>
+      <div class="muted">學生忘記密碼，或座號被別人先設了密碼時使用。重設後，這個座號之前連上的裝置都要重新設密碼，學生下次打開遊戲會自己設一組新的。</div>
+      <form id="resetForm" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="rsCls" aria-label="班級"><option value="">選班級</option></select> <input id="rsSeat" type="number" min="1" max="40" placeholder="座號" aria-label="座號" style="width:90px"> <button class="btn ghost" type="submit" id="rsBtn">重設密碼</button></form>
+      <div class="msg" id="resetMsg"></div>
+    </div>
     <div id="classes"></div>
   </section>
-  <div class="muted" style="margin-top:20px">v3.1｜資料只有班級、座號、關卡、星星和時間，沒有學生姓名。</div>
+  <div class="muted" style="margin-top:20px">v4｜資料只有班級、座號、關卡、星星和時間，沒有學生姓名；學生密碼只存雜湊值。</div>
 </div>
 
 <script>
@@ -132,15 +141,21 @@ async function showBoard(){
 
 async function loadBoard(){
   $('updated').textContent = '讀取中……';
-  let snap;
+  let snap, resetAt = {};
   try{ snap = await fs.getDocs(fs.collection(db, 'progress')); }
   catch(e){ $('updated').textContent = '讀取失敗，請重新整理。'; return; }
+  try{
+    const ss = await fs.getDocs(fs.collection(db, 'students'));
+    ss.forEach(d => { const v = d.data(); if (v.resetAt && v.resetAt.toMillis) resetAt[d.id] = v.resetAt.toMillis(); });
+  }catch(e){}
   // 同一個班級座號可能來自不同裝置，逐關取最高星數合併
   const students = {};
   snap.forEach(d => {
     const v = d.data();
     if (CLASSES.indexOf(v.cls) < 0) return;
     const key = v.cls + '-' + v.seat;
+    const t0 = v.updatedAt && v.updatedAt.toMillis ? v.updatedAt.toMillis() : 0;
+    if (resetAt[key] && t0 && t0 < resetAt[key]) return; // 重設密碼前的舊紀錄不算
     const s = students[key] || (students[key] = {cls: v.cls, seat: v.seat, levels: {}, at: 0, devices: 0});
     s.devices++;
     for (const [k, st] of Object.entries(v.levels || {})) s.levels[k] = Math.max(s.levels[k] || 0, Number(st) || 0);
@@ -157,18 +172,43 @@ async function loadBoard(){
   for (const c of CLASSES){
     const rows = list.filter(s => s.cls === c).sort((a, b) => a.seat - b.seat);
     if (!rows.length) continue;
-    h += `<section class="card"><h2>${esc(c)} 班（${rows.length} 人）</h2><div class="scroll"><table><thead><tr><th>座號</th><th>破解</th><th>星星</th><th>最後更新</th>`;
+    h += `<section class="card"><h2>${esc(c)} 班（${rows.length} 人）</h2><div class="scroll"><table><thead><tr><th>座號</th><th>破解</th><th>星星</th><th>最後更新</th><th>密碼</th>`;
     for (let d = 1; d <= 21; d++) h += `<th>${d}</th>`;
     h += '</tr></thead><tbody>';
     for (const s of rows){
-      h += `<tr><td class="l">${esc(s.seat)}</td><td>${s.solved}</td><td>${s.stars}</td><td>${esc(fmt(s.at))}</td>`;
+      h += `<tr><td class="l">${esc(s.seat)}</td><td>${s.solved}</td><td>${s.stars}</td><td>${esc(fmt(s.at))}</td><td><button class="rbtn" data-sid="${esc(s.cls + '-' + s.seat)}">重設</button></td>`;
       for (let d = 1; d <= 21; d++){ const st = s.levels[String(d)] || 0; h += `<td class="s${st}">${st ? '★'.repeat(st) : '·'}</td>`; }
       h += '</tr>';
     }
     h += '</tbody></table></div></section>';
   }
   $('classes').innerHTML = h || '<section class="card">目前還沒有學生的紀錄。</section>';
+  document.querySelectorAll('.rbtn').forEach(b => b.addEventListener('click', () => {
+    if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '確定重設？'; return; }
+    const [c, n] = b.dataset.sid.split('-');
+    resetSeat(c, Number(n));
+  }));
 }
+async function resetSeat(c, n){
+  if (CLASSES.indexOf(c) < 0 || !(n >= 1 && n <= 40) || Math.floor(n) !== n){ msg('resetMsg', '請選班級，座號填 1 到 40。'); return; }
+  msg('resetMsg', '重設中……', true);
+  try{
+    await fs.setDoc(fs.doc(db, 'students', c + '-' + n), {h: '', resetAt: fs.serverTimestamp()});
+    msg('resetMsg', `${c} 班 ${n} 號的密碼已重設。請學生重新打開遊戲，自己設一組新密碼。`, true);
+    await loadBoard();
+  }catch(e){ msg('resetMsg', '重設失敗，請重新整理後再試。'); }
+}
+CLASSES.forEach(c => { const o = document.createElement('option'); o.textContent = c; $('rsCls').appendChild(o); });
+let rsArmed = false;
+$('resetForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = $('rsCls').value, n = Number($('rsSeat').value);
+  if (CLASSES.indexOf(c) < 0 || !(n >= 1 && n <= 40) || Math.floor(n) !== n){ msg('resetMsg', '請選班級，座號填 1 到 40。'); return; }
+  if (!rsArmed){ rsArmed = true; $('rsBtn').textContent = `確定重設 ${c} 班 ${n} 號？`; return; }
+  rsArmed = false; $('rsBtn').textContent = '重設密碼';
+  resetSeat(c, n);
+});
+['rsCls', 'rsSeat'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, () => { rsArmed = false; $('rsBtn').textContent = '重設密碼'; })));
 $('refresh').addEventListener('click', loadBoard);
 boot().catch(e => msg('loginMsg', '連不上資料庫，請檢查網路後重新整理。'));
 }

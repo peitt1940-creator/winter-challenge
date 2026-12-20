@@ -100,6 +100,10 @@ table.poly td{border:2px solid var(--navy);width:48px;height:42px;text-align:cen
 .idform select,.idform input{font:inherit;font-size:18px;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
 .idform input{width:90px}
 .iderr{color:var(--red);font-weight:700;min-height:1.4em}
+.idform input.pw{width:180px}
+.showpw{font-size:15px;display:flex;align-items:center;gap:4px}
+.idnote{font-size:15px;color:var(--muted);margin:4px 0 6px}
+.pwshow{font-size:30px;font-weight:800;letter-spacing:4px;margin:10px 0;color:var(--navy)}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
 </style>
 </head>
@@ -121,14 +125,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <main id="home"></main>
   <main id="level" class="hidden"></main>
 
-  <footer id="foot">寒假特務學院 v3.1｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
+  <footer id="foot">寒假特務學院 v4｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
 </div>
 
 <div class="modal hidden" id="modal"><div class="card cert" id="modalBody"></div></div>
 
 <script>
 /* ===== 地基：版本與資料 ===== */
-var WC_VERSION = 'v3.1';
+var WC_VERSION = 'v4';
 var START = '2027-01-21';           // 寒假第一天 = 第 1 關
 var FEST = {16:'除夕', 17:'初一'};
 // 共用核心：雜湊、正規化、加解密（建置腳本與網頁共用同一份）
@@ -293,7 +297,7 @@ var FB = {
   "messagingSenderId": "864382910939",
   "appId": "1:864382910939:web:11fbd9f72418dfa06ee7fe"
 };
-if (FB) { var _ft = document.getElementById('foot'); if (_ft) _ft.textContent = '寒假特務學院 v3.1｜進度存在這台裝置。填了班級座號後，只會把班級、座號、關卡和星星傳給老師，不含姓名。'; }
+if (FB) { var _ft = document.getElementById('foot'); if (_ft) _ft.textContent = '寒假特務學院 v4｜進度存在這台裝置。填了班級座號和密碼後，只會把班級、座號、關卡和星星傳給老師，不含姓名。'; }
 var CLASSES = ['301','304','402','501','503','507','601','602','603','605','606'];
 var FB_BASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
 var fb = {p:null, ready:false, uid:null, db:null, fs:null, err:null, last:null, busy:false, again:false};
@@ -313,14 +317,41 @@ function fbInit(){
   return fb.p;
 }
 function profile(){ var m = load(); return m.profile && CLASSES.indexOf(m.profile.cls) >= 0 && m.profile.seat >= 1 && m.profile.seat <= 40 ? m.profile : null; }
+function verified(){ var p = profile(); return !!(p && p.ok); }
 function syncPayload(){
   var m = load(), t = totals(), levels = {};
   DATA.levels.forEach(function(lv){ var r = m.levels[lv.day]; if (lv.day > 0 && r && r.solved) levels[String(lv.day)] = r.stars; });
   var p = profile();
   return {uid: fb.uid, cls: p.cls, seat: p.seat, solved: t.solved, stars: t.stars, levels: levels};
 }
+function isDenied(e){ return !!e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || ''))); }
+/* 守門：學生密碼只算出雜湊值再送出，雲端讀不到原本的密碼 */
+function stuHash(seatId, pw){
+  if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('nocrypto'));
+  return crypto.subtle.digest('SHA-256', wcUtf8('wc2027-student|' + seatId + '|' + pw)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+function claimSeat(cls, seat, pw){
+  return fbInit().then(function(f){
+    if (!f) throw new Error('offline');
+    var seatId = cls + '-' + seat;
+    return stuHash(seatId, pw).then(function(h){
+      var mref = f.fs.doc(f.db, 'members', seatId + '-' + f.uid), mdata = {sid: seatId, uid: f.uid, h: h};
+      return f.fs.setDoc(mref, mdata).then(function(){ return 'joined'; }, function(e){
+        if (!isDenied(e)) throw e;
+        return f.fs.setDoc(f.fs.doc(f.db, 'students', seatId), {h: h}, {merge: true})
+          .then(function(){ return f.fs.setDoc(mref, mdata); })
+          .then(function(){ return 'created'; }, function(e2){
+            if (isDenied(e2)){ var w = new Error('wrong'); w.wrong = true; throw w; }
+            throw e2;
+          });
+      });
+    });
+  });
+}
 function syncNow(){
-  if (!fbEnabled() || !profile()) { renderSync(); return Promise.resolve(false); }
+  if (!fbEnabled() || !verified()) { renderSync(); return Promise.resolve(false); }
   if (fb.busy){ fb.again = true; return Promise.resolve(false); }
   fb.busy = true; renderSync();
   return fbInit().then(function(f){
@@ -329,20 +360,26 @@ function syncNow(){
     d.updatedAt = f.fs.serverTimestamp();
     return f.fs.setDoc(f.fs.doc(f.db, 'progress', id), d);
   }).then(function(){ fb.last = new Date(); fb.err = null; return true; })
-    .catch(function(e){ fb.err = e; logError('sync: ' + (e && (e.code || e.message))); return false; })
+    .catch(function(e){
+      if (isDenied(e)){ var m = load(); if (m.profile){ m.profile.ok = false; m.profile.reset = true; save(); } fb.err = null; }
+      else fb.err = e;
+      logError('sync: ' + (e && (e.code || e.message)));
+      return false;
+    })
     .then(function(ok){ fb.busy = false; renderSync(); if (fb.again){ fb.again = false; syncNow(); } return ok; });
 }
 function renderSync(){
   var el = document.getElementById('syncline');
   if (!fbEnabled()){ el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
-  var p = profile(), txt;
-  if (!p) txt = '還沒填班級座號，老師看不到你的進度。';
+  var p = profile(), txt, btn = '更改';
+  if (!p){ txt = '還沒填班級座號，老師看不到你的進度。'; btn = '填寫'; }
+  else if (!p.ok){ txt = p.cls + ' 班 ' + p.seat + ' 號｜' + (p.reset ? '老師重設了你的密碼，請重新設定一次。' : '還沒輸入密碼，老師看不到你的進度。'); btn = '輸入密碼'; }
   else if (fb.busy) txt = p.cls + ' 班 ' + p.seat + ' 號｜傳送中……';
   else if (fb.last && !fb.err) txt = p.cls + ' 班 ' + p.seat + ' 號｜進度已傳給老師 ✓';
   else if (fb.err) txt = p.cls + ' 班 ' + p.seat + ' 號｜暫時傳不出去，進度先存在這台裝置，下次打開會再傳';
   else txt = p.cls + ' 班 ' + p.seat + ' 號';
-  el.innerHTML = '<span>' + esc(txt) + '</span><button id="btnId">' + (p ? '更改' : '填寫') + '</button>';
+  el.innerHTML = '<span>' + esc(txt) + '</span><button id="btnId">' + btn + '</button>';
   document.getElementById('btnId').addEventListener('click', openIdForm);
 }
 function openIdForm(){
@@ -350,16 +387,37 @@ function openIdForm(){
   var h = '<h2>你是哪一班的特務？</h2><div>填好之後，老師就看得到你破解了幾關。只會傳班級、座號、關卡和星星數，不會傳你的名字。</div>';
   h += '<div class="idform"><select id="idCls" aria-label="班級"><option value="">選班級</option>' + CLASSES.map(function(c){ return '<option' + (p.cls === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>';
   h += '<input id="idSeat" type="number" inputmode="numeric" min="1" max="40" placeholder="座號" aria-label="座號" value="' + (p.seat || '') + '"></div>';
+  h += '<div class="idform"><input id="idPw" class="pw" type="password" maxlength="20" autocomplete="off" placeholder="特務密碼" aria-label="特務密碼">';
+  h += '<label class="showpw"><input type="checkbox" id="idShow"> 顯示</label></div>';
+  h += '<div class="idnote">第一次填：自己設一組密碼，至少 4 個字，數字或英文都可以。<br>換手機或電腦時，輸入同一組密碼。不要告訴同學。</div>';
   h += '<div class="iderr" id="idErr"></div>';
   h += '<div style="display:flex;gap:8px;justify-content:center"><button class="btn orange" id="idOk">確定</button><button class="btn ghost" id="idLater">之後再說</button></div>';
   document.getElementById('modalBody').innerHTML = h;
   document.getElementById('modal').classList.remove('hidden');
+  var err = function(t){ document.getElementById('idErr').textContent = t; };
+  document.getElementById('idShow').addEventListener('change', function(){ document.getElementById('idPw').type = this.checked ? 'text' : 'password'; });
   document.getElementById('idOk').addEventListener('click', function(){
-    var c = document.getElementById('idCls').value, n = Number(document.getElementById('idSeat').value);
-    if (CLASSES.indexOf(c) < 0){ document.getElementById('idErr').textContent = '請選你的班級。'; return; }
-    if (!(n >= 1 && n <= 40) || Math.floor(n) !== n){ document.getElementById('idErr').textContent = '座號請填 1 到 40 的數字。'; return; }
-    var m = load(); m.profile = {cls: c, seat: n}; save();
-    closeModal(); renderSync(); syncNow();
+    var okBtn = this;
+    var c = document.getElementById('idCls').value, n = Number(document.getElementById('idSeat').value), pw = document.getElementById('idPw').value.trim();
+    if (CLASSES.indexOf(c) < 0){ err('請選你的班級。'); return; }
+    if (!(n >= 1 && n <= 40) || Math.floor(n) !== n){ err('座號請填 1 到 40 的數字。'); return; }
+    if (pw.length < 4){ err('密碼至少要 4 個字。'); return; }
+    var m = load(); m.profile = {cls: c, seat: n, ok: false}; save();
+    okBtn.disabled = true; err('連線中……');
+    claimSeat(c, n, pw).then(function(kind){
+      var mm = load(); mm.profile = {cls: c, seat: n, ok: true}; save();
+      renderSync(); syncNow();
+      if (kind === 'created'){
+        document.getElementById('modalBody').innerHTML = '<h2>密碼設定好了！</h2><div>' + esc(c) + ' 班 ' + n + ' 號的特務密碼是</div><div class="pwshow">' + esc(pw) + '</div><div>請記下來。換手機或電腦時，要輸入這組密碼。</div><div style="margin-top:12px"><button class="btn orange" id="idDone">記好了</button></div>';
+        document.getElementById('idDone').addEventListener('click', closeModal);
+      } else closeModal();
+    }, function(e){
+      okBtn.disabled = false;
+      if (e && e.wrong) err('這個班級座號已經設過密碼，密碼不對。如果是你自己忘記，請找老師重設。');
+      else if (e && e.message === 'nocrypto') err('這個瀏覽器不支援密碼功能，請換 Chrome 或 Safari 打開。');
+      else { err('現在連不上網路，等一下再試一次。'); logError('claim: ' + (e && (e.code || e.message))); }
+      renderSync();
+    });
   });
   document.getElementById('idLater').addEventListener('click', function(){ var m = load(); m.askedId = true; save(); closeModal(); renderSync(); });
 }
@@ -582,8 +640,9 @@ try{
   else { renderHome(); show('home'); }
   if (fbEnabled()){
     renderSync();
-    if (profile()) syncNow();
+    if (verified()) syncNow();
     else if (!load().askedId) openIdForm();
+    else renderSync();
   }
 }catch(e){ logError('init: ' + e.message); document.getElementById('home').innerHTML = '<div class="card">網頁載入時出了問題，請重新整理一次。</div>'; }
 </script>
