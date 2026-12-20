@@ -14,11 +14,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-  background:linear-gradient(180deg,#1d2b53 0,#2c3f73 220px,#e8f1fb 220px);color:#1d2b53;
+  background:#e8f1fb;color:#1d2b53;
   font-size:18px;line-height:1.6;min-height:100vh}
 button{font:inherit;cursor:pointer}
 .wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
-header.top{color:#fff;padding:8px 2px 18px}
+header.top{color:#fff;padding:24px 2px 18px;margin-top:-16px;background:#24365f;box-shadow:0 0 0 100vmax #24365f;clip-path:inset(0 -100vmax)}
 header.top h1{margin:0;font-size:28px;letter-spacing:1px}
 header.top .sub{opacity:.88;font-size:16px;margin-top:2px}
 .status{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
@@ -121,14 +121,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <main id="home"></main>
   <main id="level" class="hidden"></main>
 
-  <footer id="foot">寒假特務學院 v3｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
+  <footer id="foot">寒假特務學院 v3.1｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
 </div>
 
 <div class="modal hidden" id="modal"><div class="card cert" id="modalBody"></div></div>
 
 <script>
 /* ===== 地基：版本與資料 ===== */
-var WC_VERSION = 'v3';
+var WC_VERSION = 'v3.1';
 var START = '2027-01-21';           // 寒假第一天 = 第 1 關
 var FEST = {16:'除夕', 17:'初一'};
 // 共用核心：雜湊、正規化、加解密（建置腳本與網頁共用同一份）
@@ -293,7 +293,7 @@ var FB = {
   "messagingSenderId": "864382910939",
   "appId": "1:864382910939:web:11fbd9f72418dfa06ee7fe"
 };
-if (FB) { var _ft = document.getElementById('foot'); if (_ft) _ft.textContent = '寒假特務學院 v3｜進度存在這台裝置。填了班級座號後，只會把班級、座號、關卡和星星傳給老師，不含姓名。'; }
+if (FB) { var _ft = document.getElementById('foot'); if (_ft) _ft.textContent = '寒假特務學院 v3.1｜進度存在這台裝置。填了班級座號後，只會把班級、座號、關卡和星星傳給老師，不含姓名。'; }
 var CLASSES = ['301','304','402','501','503','507','601','602','603','605','606'];
 var FB_BASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
 var fb = {p:null, ready:false, uid:null, db:null, fs:null, err:null, last:null, busy:false, again:false};
