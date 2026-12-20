@@ -121,7 +121,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <main id="home"></main>
   <main id="level" class="hidden"></main>
 
-  <footer>寒假特務學院 v3｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
+  <footer id="foot">寒假特務學院 v3｜進度只存在這台裝置的瀏覽器裡，不會上傳任何資料。</footer>
 </div>
 
 <div class="modal hidden" id="modal"><div class="card cert" id="modalBody"></div></div>
@@ -293,6 +293,7 @@ var FB = {
   "messagingSenderId": "864382910939",
   "appId": "1:864382910939:web:11fbd9f72418dfa06ee7fe"
 };
+if (FB) { var _ft = document.getElementById('foot'); if (_ft) _ft.textContent = '寒假特務學院 v3｜進度存在這台裝置。填了班級座號後，只會把班級、座號、關卡和星星傳給老師，不含姓名。'; }
 var CLASSES = ['301','304','402','501','503','507','601','602','603','605','606'];
 var FB_BASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
 var fb = {p:null, ready:false, uid:null, db:null, fs:null, err:null, last:null, busy:false, again:false};
